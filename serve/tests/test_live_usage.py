@@ -418,7 +418,7 @@ class WebApp(unittest.TestCase):
             return e.code, e.headers.get("Content-Type", ""), e.read()
 
     def test_page_and_files(self):
-        code, ctype, body = self.get("/")
+        code, ctype, body = self.get("/basalt/")
         self.assertEqual(code, 200)
         self.assertIn("text/html", ctype)
         web = ROOT / "serve" / "web"
@@ -430,13 +430,34 @@ class WebApp(unittest.TestCase):
         for path, want in (("/web/app.js", "javascript"), ("/web/app.css", "text/css"), ("/web/rtl.css", "text/css"),
                            ("/web/mark.svg", "image/svg+xml"),
                            ("/web/favicon.svg", "image/svg+xml"), ("/web/favicon-32.png", "image/png"),
-                           ("/web/apple-touch-icon.png", "image/png"),
+                           ("/web/apple-touch-icon.png", "image/png"), ("/web/salty-cards.webp", "image/webp"),
+                           ("/web/buddy.css", "text/css"), ("/web/buddy-art.js", "javascript"), ("/web/salty-pixel.webp", "image/webp"),
                            ("/fonts/geist-latin-wght.woff2", "font/woff2"),
                            ("/fonts/geist-mono-latin-wght.woff2", "font/woff2")):
             with self.subTest(path=path):
                 code, ctype, _ = self.get(path)
                 self.assertEqual(code, 200)
                 self.assertIn(want, ctype)
+
+    def test_first_page(self):
+        code, ctype, body = self.get("/")
+        self.assertEqual(code, 200)
+        self.assertIn("text/html", ctype)
+        for name, want in (("page.css", "text/css"), ("words.js", "javascript"), ("ground.js", "javascript"),
+                           ("page.js", "javascript"), ("icon.svg", "image/svg+xml")):
+            with self.subTest(name=name):
+                v = hashlib.sha256((ROOT / "serve" / "page" / name).read_bytes()).hexdigest()[:10]
+                self.assertIn(b'"page/' + name.encode() + b'?v=' + v.encode() + b'"', body)
+                code, ctype, _ = self.get("/page/" + name)
+                self.assertEqual(code, 200)
+                self.assertIn(want, ctype)
+        for path in ("/page/index.html", "/page/missing.js", "/page/..%2Fserver.py", "/page/app.js"):
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path)[0], 404)
+        console = self.get("/basalt/")[2]               # Basalt's console, a page of its own, also without the slash
+        self.assertNotEqual(console, body)
+        self.assertEqual(self.get("/basalt")[2], console)
+        self.assertEqual(self.get("/basalt/web/app.js")[2], self.get("/web/app.js")[2])
 
     def test_only_the_app_files_are_served(self):
         for path in ("/web/..%2Fserver.py", "/web/index.html", "/web/test.py", "/web/missing.png", "/fonts/..%2F..%2Fsetup.py",

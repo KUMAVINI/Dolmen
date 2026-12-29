@@ -153,18 +153,18 @@ class WebFiles(unittest.TestCase):
         self.assertIn("content-type", h3)
 
     def test_edited_file_changes_hash_and_page(self):
-        before = self.get("/")[2]
+        before = self.get("/basalt/")[2]
         self.assertIn(f'"web/app.js?v={digest(JS)}"'.encode(), before)
         new = b"console.log('edited');\n"
         (self.web / "app.js").write_bytes(new)
         _, h, body = self.get("/web/app.js")
         self.assertEqual(body, new)
-        after = self.get("/")[2]
+        after = self.get("/basalt/")[2]
         self.assertIn(f'"web/app.js?v={digest(new)}"'.encode(), after)
         self.assertNotIn(digest(JS).encode(), after)
 
     def test_page_versions_known_files_only(self):
-        status, h, body = self.get("/")
+        status, h, body = self.get("/basalt/")
         self.assertIn("200", status)
         self.assertEqual(h["content-type"], "text/html; charset=utf-8")
         self.assertIn(f'"web/app.css?v={digest(CSS)}"'.encode(), body)

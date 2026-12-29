@@ -4,7 +4,7 @@ Settings: [configuration](configuration/index.md). Diagnostic flags: `bin/basalt
 
 ## Start-up
 
-The page is up at once and the model loads behind it. The model has finished loading when its outline in the top bar turns green. The top bar reads the model name and its state in one line (`· Ready`, `· 42%` while it loads, `· Offline`); choosing a model in the picker loads it, and each model's row there has a power icon to load or unload it and a sleep icon to sleep or wake it; a refused load or unload shows its error in the bar. `/health` and `/metrics`
+The page is up at once and the model loads behind it. The model has finished loading when its outline in the top bar of [Basalt's console](console.md) turns green. The top bar reads the model name and its state in one line (`· Ready`, `· 42%` while it loads, `· Offline`); choosing a model in the picker loads it, and each model's row there has a power icon to load or unload it and a sleep icon to sleep or wake it; a refused load or unload shows its error in the bar. `/health` and `/metrics`
 show the load: `load.percent` and `load.gib`, the GiB placed so far in one figure over every byte the model loads (a card, a second card, RAM, an n-gram table kept in RAM with `ple-io ram`). With [`--health-loading 503`](configuration/index.md), `/health` answers 503 with `progress`, `message` and `Retry-After` while a load runs, for a proxy in front that takes any 200 as ready. A failed start-up load ends the server. Requests wait during a load and get a 503 if it fails.
 
 A start refused for its settings (a KV floor, the context or the slots do not fit) exits with code 78. The same applies
@@ -182,7 +182,7 @@ view, not a transaction across all engine and router state; `/metrics`, `/slots`
 for external clients. Each SSE endpoint permits up to eight concurrent clients. The Logs tab receives live console
 lines from `/api/logs/stream`, reconnects from its last cursor, and reports server restarts or lines lost from the
 bounded buffer. Both log endpoints require the API key when one is configured; the page sends it in the Authorization
-header. The chat, its helper, the Benchmark, the Share card and the Requests page are on [the web console](console.md). The top of
+header. The chat, Salty, the Benchmark, the Share card and the Requests page are on [the web console](console.md). The top of
 the page always shows:
 
 
@@ -245,13 +245,13 @@ no line when it parks (DeepSeek) shows them after its first restore, without evi
 ## The page on its own port: `--web-port`
 
 `--web-port N` puts the page on a listener of its own (`--web-host`, default `127.0.0.1`), so the APIs
-can be published (a tunnel, `--host 0.0.0.0`) while the page stays on this PC. The page's port serves the page, `/web/*`,
+can be published (a tunnel, `--host 0.0.0.0`) while the page stays on this PC. The page's port serves the page, `/page/*`, `/basalt/`, `/web/*`,
 the fonts, `/api-monitor`, `/status`, the page's data (`/api/state/stream`, `/api/logs`, `/api/monitor`, the chat's routes) and
 the model controls (`/load`, `/unload`, `/sleep`, `/wake`, `/v1/load`, `/v1/unload`, `/models/load`, `/models/unload`,
 `/v1/vram`, `/v1/trace`, `/v1/cache/clear`, `/api/pricing`, `/api/totals-reset`). `--port` serves everything else: `/v1/*`, the Anthropic
 paths, Kobold, the tokenizer routes, `/metrics`, `/props`, `/slots`. Each answers 404 for the other's routes;
 `/health` and `/api/health` answer on both. `--api-key` guards both as on one port: the page loads without it, its data
-needs it. The chat, its helper and the Benchmark call `--port` at the host the browser opened the page by (or at `--host` when
+needs it. The chat, Salty and the Benchmark call `--port` at the host the browser opened the page by (or at `--host` when
 that is one address other than `--web-host`), and the API port lets the page in through CORS without a `--cors-origin`.
 `--open` opens the page's port. A port in use stops the start, naming its flag, and so do `--web-port` equal to `--port`
 and `--web-host` without `--web-port`.

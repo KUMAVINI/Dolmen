@@ -218,13 +218,13 @@ class Http(unittest.TestCase):
 
     def test_both_urls_serve_the_one_shell(self):
         pages = {}
-        for path in ("/", "/?x=1", "/api-monitor", "/api-monitor/", "/api-monitor?id=1", "/#tab=logs"):
+        for path in ("/basalt/", "/basalt/?x=1", "/api-monitor", "/api-monitor/", "/basalt/api-monitor?id=1", "/basalt/#tab=logs"):
             with urllib.request.urlopen(self.base + path, timeout=10) as r:
                 self.assertEqual(r.status, 200, path)
                 self.assertTrue(r.headers["Content-Type"].startswith("text/html"), path)
                 pages[path] = r.read()
         self.assertEqual(len(set(pages.values())), 1)        # one document, whichever URL
-        body = pages["/"]
+        body = pages["/basalt/"]
         for part in (b"web/app.js", b"web/monitor.js", b"web/shell.js", b'id="view-console"', b'id="view-requests"'):
             self.assertIn(part, body)
 

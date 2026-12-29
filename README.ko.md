@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/kimberlite-banner.svg" alt="Kimberlite: big models up from the deep" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kimberlite-banner-dark.svg"><img src="assets/kimberlite-banner-light.svg" alt="Kimberlite: big models up from the deep" width="100%"></picture></p>
 
 <p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
 
@@ -13,8 +13,8 @@
 
 > 비공식 버전입니다. Basalt나 Strata 제작자가 만들거나 보증한 것이 아닙니다. [Basalt에서 온 것과 바꾼 것](#basalt에서-온-것)
 
-<p align="center"><img src="assets/demo.gif" alt="웹 콘솔에서 답변하는 95B 모델, 실제 속도로 녹화" width="820"></p>
-<p align="center"><sub>RTX 5070과 RAM 32GB에서 돌린 Mistral 5 Nano 95B. 빨리 감기 없는 실제 속도입니다. 답변 전에 생각하는 49초는 잘라 냈습니다.</sub></p>
+<p align="center"><img src="assets/demo.gif" alt="Kimberlite 첫 화면에서 답변하는 95B 모델, 실제 속도로 녹화" width="820"></p>
+<p align="center"><sub>RTX 5070과 RAM 32GB에서 돌린 Mistral 5 Nano 95B. 빨리 감기 없는 실제 속도입니다. 답변 전에 생각하는 37초는 잘라 냈습니다.</sub></p>
 
 ## 얼마나 빠른가
 
@@ -60,7 +60,7 @@ RAM과 SSD 기능은 아직 Mistral 5 모델에서만 작동합니다. Qwen4의 
 
 ## 무엇이 다른가
 
-MoE 모델은 작은 조각이 많이 모인 모델입니다. 95B 모델은 28개 층마다 전문가(expert)가 512개씩 있고, 토큰 하나에 층마다 10개만 씁니다.
+MoE 모델은 작은 조각이 많이 모인 모델입니다. 95B 모델은 29개 층마다 전문가(expert)가 512개씩 있고, 토큰 하나에 층마다 10개만 씁니다.
 전부를 VRAM 12GB와 RAM 32GB에 담을 수 없어서 일부는 SSD에서 읽어야 하고, 시간은 대부분 여기서 걸립니다.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pieces-ko-dark.svg"><img src="assets/pieces-ko-light.svg" alt="95B 모델의 전문가가 있는 곳: 그래픽카드, RAM, SSD" width="820"></picture></p>
@@ -86,13 +86,13 @@ Kimberlite는 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](htt
 |---|---|---|
 | **엔진** | GPU·CPU 계산 코드, 모든 모델 지원, VRAM·RAM·SSD에 전문가를 나눠 두는 구조, 다음 단어 짐작 | RAM 나누기, SSD 읽기, 길게 이어 쓰기(위에 적은 것들) |
 | **모델 파일** | `.basalt` 형식, 변환 도구, Hugging Face에 올라온 모델 파일 | 없음 |
-| **서버** | OpenAI·Anthropic API, 설정 | 없음 |
-| **웹 화면** | 디자인, 배치, 모든 기능 | 이름, 아이콘, 색, 칸 모양. 캐릭터와 캐릭터 공유 카드는 뺐습니다 |
+| **서버** | OpenAI·Anthropic API, 설정 | 주소를 열면 우리 화면이 나옵니다. Basalt 콘솔은 `/basalt/`로 옮겼습니다 |
+| **웹 화면** | `/basalt/`의 콘솔. 디자인, 기능, 캐릭터까지 원작자가 만든 그대로입니다 | 첫 화면은 새로 만들었고 디자인도 우리 것입니다 |
 | **문서** | `docs/` 전체. Basalt라고 적힌 내용은 Kimberlite에도 해당합니다 | 설치 안내와 웹 화면 문서 |
 | **이 README** | 설치 단계의 순서 | 글과 그림 |
 
 이 변경이 필요 없거나 Linux, Arm64, 그래픽카드 여러 장을 쓴다면 [Basalt](https://github.com/jesdga95/basalt)를 쓰세요. 그쪽이 원본이고 새 모델도
-먼저 들어옵니다. 웹 화면의 하트는 이 프로젝트가 아니라 Basalt 제작자의 후원 페이지로 연결됩니다.
+먼저 들어옵니다. Basalt 콘솔의 하트는 이 프로젝트가 아니라 Basalt 제작자의 후원 페이지로 연결됩니다.
 
 ## 사용법
 
@@ -175,7 +175,7 @@ uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B
 .\bin\basalt.exe serve --model models\Gemma-4-26B-A4B-it-NVFP4-F8.basalt --gpu 0 --max-context 32768 --kv fp8 --spec 16
 ```
 
-브라우저에서 <http://127.0.0.1:8080>을 열고 대화하면 됩니다. 끌 때는 터미널에서 Ctrl+C를 누릅니다. 다음부터는 이 단계만 하면 됩니다.
+브라우저에서 <http://127.0.0.1:8080>을 열고 대화하면 됩니다. 화면 아래 링크를 누르면 모든 정보와 설정이 있는 Basalt 콘솔이 열립니다. 끌 때는 터미널에서 Ctrl+C를 누릅니다. 다음부터는 이 단계만 하면 됩니다.
 
 **다른 프로그램에서 쓰기:** `http://127.0.0.1:8080/v1`에서 OpenAI API를, 그리고 Anthropic API도 지원합니다. 실행 파일 이름은 `basalt.exe`
 그대로라서 Basalt용으로 만든 도구에서도 쓸 수 있습니다. 나머지는 [문서](docs/running.md)(영어)에 있습니다.

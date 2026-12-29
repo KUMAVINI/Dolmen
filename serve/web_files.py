@@ -18,6 +18,8 @@ WEB = ROOT / "serve" / "web"
 GZIP_EXTS = (".js", ".css", ".svg", ".html")
 HASH_CHARS = 10
 REF = re.compile(rb'"web/([^"?#/\\]+)"')
+FIRST = ROOT / "serve" / "page"                  # Kimberlite's own first page; WEB is Basalt's console, served under /basalt/
+FIRST_REF = re.compile(rb'"page/([^"?#/\\]+)"')
 PAGES_KEPT = 8                                  # built pages held at once (one per api_script the server runs with)
 
 _lock = threading.Lock()
@@ -61,15 +63,21 @@ def load(path: Path) -> Asset | None:
     return asset
 
 
-def page(api_script: bytes = b"") -> Asset | None:
+def first_page(api_script: bytes = b"") -> Asset | None:
+    """Kimberlite's first page, built as `page` builds the console."""
+    return page(api_script, FIRST, FIRST_REF, b"page")
+
+
+def page(api_script: bytes = b"", root: Path | None = None, ref=REF, folder: bytes = b"web") -> Asset | None:
     """The console page with its web/NAME references versioned, and `api_script` put before its first script. Built
     once per state of its files (a stat each), so an edited file shows on the next load."""
-    index = load(WEB / "index.html")
+    root = root or WEB
+    index = load(root / "index.html")
     if index is None:
         return None
-    names = {m.decode() for m in REF.findall(index.body)}
-    files = {name: load(WEB / name) for name in names}
-    key = (index.stamp, api_script, tuple(sorted((n, a.stamp if a else None, a.hash if a else None)
+    names = {m.decode() for m in ref.findall(index.body)}
+    files = {name: load(root / name) for name in names}
+    key = (root, index.stamp, api_script, tuple(sorted((n, a.stamp if a else None, a.hash if a else None)
                                                  for n, a in files.items())))
     with _lock:
         hit = _pages.get(key)
@@ -78,9 +86,9 @@ def page(api_script: bytes = b"") -> Asset | None:
 
     def versioned(m):
         a = files.get(m.group(1).decode())
-        return m.group(0) if a is None else b'"web/' + m.group(1) + b'?v=' + a.hash.encode() + b'"'
+        return m.group(0) if a is None else b'"' + folder + b'/' + m.group(1) + b'?v=' + a.hash.encode() + b'"'
 
-    body = REF.sub(versioned, index.body)
+    body = ref.sub(versioned, index.body)
     if api_script:
         body = body.replace(b"<script", api_script + b"<script", 1)
     built = _asset(body, ".html", None)

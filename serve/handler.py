@@ -107,14 +107,14 @@ V1_V1_ALIASES = {"/v1/v1/messages": "/v1/messages", "/v1/v1/messages/count_token
 # page: they stay on the web listener, and the page reaches the client APIs on the API origin it is given. The health
 # checks answer on both: a proxy in front of the API reads them as much as a watcher of the page does.
 WEB_PATHS = frozenset({
-    "", "/api-monitor", "/status",
+    "", "/basalt", "/api-monitor", "/status",
     "/api/state/stream", "/api/logs", "/api/logs/stream", "/api/monitor", "/api/monitor/clear",
     "/api/pricing", "/api/totals-reset", "/api/docs/search", "/api/docs/read", "/api/salty/config",
     "/api/salty/propose", "/api/salty/save", *CONFIG_ROUTES,
     "/load", "/unload", "/sleep", "/wake", "/pause", "/models/load", "/models/unload",
     "/v1/load", "/v1/unload", "/v1/vram", "/v1/trace", "/v1/cache/clear",
 })
-WEB_PREFIXES = ("/web/", "/fonts/")
+WEB_PREFIXES = ("/page/", "/web/", "/fonts/")
 BOTH_PATHS = frozenset({"/health", "/api/health", "/openapi.json", "/docs", "/redoc"})
 
 
@@ -130,8 +130,11 @@ def _serves(path: str, surface) -> bool:
 
 
 def request_path(target: str) -> str:
-    """The route of a request target: no query, no trailing slash, and a doubled /v1 of the two Anthropic paths undone."""
+    """The route of a request target: no query, no trailing slash, and a doubled /v1 of the two Anthropic paths undone.
+    Basalt's console lives under /basalt/ and asks for its files and data there: each is the route of the same name."""
     path = target.split("?")[0].rstrip("/")
+    if path.startswith("/basalt/"):
+        path = path[len("/basalt"):]
     return V1_V1_ALIASES.get(path, path)
 
 
@@ -474,12 +477,13 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
                     self._json(404, {"error": {"message": "not found"}})
                     return
                 return self._static(asset, "font/woff2", "max-age=86400")
-            if path.startswith("/web/"):
-                name = path[len("/web/"):]
+            if path.startswith(("/web/", "/page/")):
+                root = web_files.WEB if path.startswith("/web/") else web_files.FIRST
+                name = path.split("/", 2)[2]
                 types = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
                          ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}
                 ext = os.path.splitext(name)[1]
-                asset = web_files.load(web_files.WEB / name) if "/" not in name and "\\" not in name and ext in types else None
+                asset = web_files.load(root / name) if "/" not in name and "\\" not in name and ext in types else None
                 if asset is None:
                     self._json(404, {"error": {"message": "not found"}})
                     return
@@ -491,8 +495,14 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
                 return self._json(200, openapi_spec(build["version"] if build else None))
             if path in ("/docs", "/redoc"):
                 return self._html(docs_page(path).encode())
-            if path in ("", "/api-monitor"):                # one shell serves both views; it is inert without the data, so it needs no key
-                asset = web_files.page(api_script)          # api_script: split ports, before any script, where the client APIs are
+            if path == "/basalt" and not urlsplit(self.path).path.endswith("/"):   # its links are relative to /basalt/
+                self.send_response(308)
+                self.send_header("Location", "basalt/")
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
+            if path in ("", "/basalt", "/api-monitor"):     # the first page, and Basalt's console: one shell for both its views. Inert without the data, so no key
+                # api_script: split ports, before any script, where the client APIs are
+                asset = web_files.page(api_script) if path else web_files.first_page(api_script)
                 if asset is None:
                     return self._json(404, {"error": {"message": "not found"}})
                 return self._static(asset, "text/html; charset=utf-8", "no-cache",

@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/kimberlite-banner.svg" alt="Kimberlite: big models up from the deep" width="100%"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kimberlite-banner-dark.svg"><img src="assets/kimberlite-banner-light.svg" alt="Kimberlite: big models up from the deep" width="100%"></picture></p>
 
 <p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
 
@@ -13,8 +13,8 @@ of a large model up from the SSD.
 
 > Unofficial. Not made or endorsed by the authors of Basalt or Strata. [What comes from Basalt, and what was changed](#built-from-basalt).
 
-<p align="center"><img src="assets/demo.gif" alt="The 95B model answering in the web console, recorded at real speed" width="820"></p>
-<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The 49 seconds it thought before answering are cut out.</sub></p>
+<p align="center"><img src="assets/demo.gif" alt="The 95B model answering on Kimberlite's first page, recorded at real speed" width="820"></p>
+<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The 37 seconds it thought before answering are cut out.</sub></p>
 
 ## How fast
 
@@ -61,7 +61,7 @@ The RAM and SSD changes work with Mistral 5 models so far. The longer copies on 
 
 ## What is different
 
-A mixture-of-experts model is made of many small parts. The 95B model has 512 experts in each of 28 layers and uses 10 of them a
+A mixture-of-experts model is made of many small parts. The 95B model has 512 experts in each of 29 layers and uses 10 of them a
 layer for each token. All of them together do not fit in 12 GB of VRAM and 32 GB of RAM, so some have to come from the SSD, and that
 is where the time goes.
 
@@ -89,13 +89,13 @@ Basalt itself started from [Strata](https://github.com/Niko1221/Strata).
 |---|---|---|
 | **Engine** | The GPU and CPU kernels, all model support, the expert tiers over VRAM, RAM and SSD, the drafting | RAM shares, SSD reads and longer copies, as listed above |
 | **Model files** | The `.basalt` format, the conversion tools, and the ready-made packs on Hugging Face | Nothing |
-| **Server** | The OpenAI and Anthropic APIs, the configuration | Nothing |
-| **Web console** | The design, the layout and every function | Name, icon, colours and the shape of the cells. The mascot and its share card were taken out |
+| **Server** | The OpenAI and Anthropic APIs, the configuration | Its address opens our page. Basalt's console moved to `/basalt/` |
+| **Web pages** | The console at `/basalt/`, exactly as its author made it: design, functions and mascot | The first page is new and its design is our own |
 | **Documentation** | Everything in `docs/`. Where it says Basalt, it holds for Kimberlite too | The install guide and the console page |
 | **This README** | The order of the installation steps | The text and pictures |
 
 If you do not need these changes, or use Linux, Arm64 or several cards, use [Basalt](https://github.com/jesdga95/basalt). It is the original,
-and new models arrive there first. The heart in the web console leads to the support page of Basalt's author, not to this project.
+and new models arrive there first. The heart in Basalt's console leads to the support page of Basalt's author, not to this project.
 
 ## Get started
 
@@ -178,7 +178,7 @@ uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B
 .\bin\basalt.exe serve --model models\Gemma-4-26B-A4B-it-NVFP4-F8.basalt --gpu 0 --max-context 32768 --kv fp8 --spec 16
 ```
 
-Open <http://127.0.0.1:8080> and chat. Ctrl+C in the terminal stops the engine. Next time, only this step is needed.
+Open <http://127.0.0.1:8080> and chat. The link at the bottom of the page opens Basalt's console, with every detail and setting. Ctrl+C in the terminal stops the engine. Next time, only this step is needed.
 
 **Use it from other programs:** it speaks the OpenAI API at `http://127.0.0.1:8080/v1` and the Anthropic API. The program is still called
 `basalt.exe`, so tools made for Basalt work with it. Everything else is in the [documentation](docs/running.md).

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kimberlite</title>
+<link rel="icon" href="page/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="page/page.css">
+</head>
+<body>
+<aside id="ground">
+  <canvas aria-hidden="true"></canvas>
+  <header><h1>Kimberlite</h1><p id="state" role="status"></p></header>
+  <section id="gpu" class="bed" hidden><h2></h2><p class="holds"></p><p class="now"></p></section>
+  <section id="ram" class="bed" hidden><h2></h2><p class="holds"></p><p class="now"></p></section>
+  <section id="ssd" class="bed" hidden><h2></h2><p class="holds"></p><p class="now"></p></section>
+</aside>
+<main>
+  <div id="talk">
+    <div id="start"><h2></h2><p id="hint"></p><dl><dt id="addr-label"></dt><dd><code id="addr"></code><button type="button" id="copy" class="plain"></button></dd></dl></div>
+    <form id="lock" hidden><h2></h2><p></p><div><input type="password" autocomplete="off" spellcheck="false"><button class="go"></button></div></form>
+    <div id="log"></div>
+  </div>
+  <form id="ask">
+    <textarea rows="1"></textarea>
+    <div class="row">
+      <label><input type="checkbox" id="think"><span></span></label>
+      <select id="model" hidden></select>
+      <span class="gap"></span>
+      <button type="button" id="fresh" class="plain" hidden></button>
+      <button id="send" class="go"></button>
+    </div>
+  </form>
+  <footer><a id="console" href="basalt/"></a><button type="button" id="lang" class="plain"></button><button type="button" id="light" class="plain"></button></footer>
+</main>
+<script src="page/words.js"></script>
+<script src="page/ground.js"></script>
+<script src="page/page.js"></script>
+</body>
+</html>
