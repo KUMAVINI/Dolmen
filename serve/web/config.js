@@ -410,7 +410,7 @@ const BTConfig = typeof document === "undefined" ? null : (function () {
     if (none) { put($(".ceh"), `<p class="cew">${cfgEsc(file ? t("cfg.noFile") : note)}</p>${x}`); return; }
     put($(".ceh"), `<span class="cef" title="${cfgEsc(file.file)}">${cfgEsc(file.file.split(/[/\\]/).pop())}</span>${x}`);
     const st = status(), more = st && st[2] !== undefined ? check.problems.length - 1 : 0, line = st && st[2] ? `<b>${cfgEsc(t("cfg.line", { n: st[2] }))}</b> ` : "";
-    const words = st && `<svg class="chx ${st[0]}" viewBox="0 0 10 11" aria-hidden="true"><path d="M5 .3l4.5 2.6v5.2L5 10.7.5 8.1V2.9z"/></svg><span class="cwd" title="${cfgEsc(st[1])}">${line}<bdi>${cfgEsc(st[1])}</bdi></span>`
+    const words = st && `<svg class="chx ${st[0]}" viewBox="0 0 10 11" aria-hidden="true"><path d="M2.4 1h5.2l2.2 3L5 10.4.2 4z"/></svg><span class="cwd" title="${cfgEsc(st[1])}">${line}<bdi>${cfgEsc(st[1])}</bdi></span>`
       + (more ? `<span class="cmo">${cfgEsc(t("cfg.more", { n: more }))}</span>` : "");
     put($(".cst"), !st ? "" : st[2] ? `<button type="button" data-a="go" data-n="${st[2]}">${words}</button>` : words);
     const can = drawn() ? !salty.card.p.paste && salty.card.state === "open" : dirty() && !wrong() && !over && !busy;

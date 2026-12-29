@@ -4,16 +4,17 @@
 
 **A 95B model on a 12 GB graphics card and 32 GB of RAM, on Windows, at about 28 tokens a second.**
 
-Kimberlite is a local LLM engine for Windows PCs whose model is bigger than their memory. It is a modified build of
-[Basalt](https://github.com/jesdga95/basalt) v0.12.0 and reads the same `.basalt` files, with no extra compression.
+**Kimberlite is a modified version of [Basalt](https://github.com/jesdga95/basalt)** by Jesús Gulfo and its contributors. Nearly all of
+the code is theirs. Kimberlite changes how large models use RAM and the SSD on Windows, for PCs whose model is bigger than their memory.
+It reads the same `.basalt` files, with no extra compression.
 
-Kimberlite is the volcanic rock that carries diamonds up from deep underground. This engine carries the parts of a large
-model up from the SSD.
+The name follows Basalt's: kimberlite is the volcanic rock that carries diamonds up from deep underground. This engine carries the parts
+of a large model up from the SSD.
 
-> Unofficial. Not made or endorsed by the authors of Basalt or Strata.
+> Unofficial. Not made or endorsed by the authors of Basalt or Strata. [What comes from Basalt, and what was changed](#built-from-basalt).
 
 <p align="center"><img src="assets/demo.gif" alt="The 95B model answering in the web console, recorded at real speed" width="820"></p>
-<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The half minute it thought first is cut out.</sub></p>
+<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The 49 seconds it thought before answering are cut out.</sub></p>
 
 ## How fast
 
@@ -78,6 +79,23 @@ is where the time goes.
 - **Korean drafting for Qwen4.** The drafter only guessed from a list with almost no Korean words. The list now has them.
 
 None of this touches the model. The weights are the ones in the file.
+
+## Built from Basalt
+
+Kimberlite starts from Basalt's source, six commits after v0.12.0 ([f3f0a0d](https://github.com/jesdga95/basalt/commit/f3f0a0d9d9c66c4a6e4624ee295224ef11b15c42)).
+Basalt itself started from [Strata](https://github.com/Niko1221/Strata).
+
+| Part | From Basalt | Changed in Kimberlite |
+|---|---|---|
+| **Engine** | The GPU and CPU kernels, all model support, the expert tiers over VRAM, RAM and SSD, the drafting | RAM shares, SSD reads and longer copies, as listed above |
+| **Model files** | The `.basalt` format, the conversion tools, and the ready-made packs on Hugging Face | Nothing |
+| **Server** | The OpenAI and Anthropic APIs, the configuration | Nothing |
+| **Web console** | The design, the layout and every function | Name, icon, colours and the shape of the cells. The mascot and its share card were taken out |
+| **Documentation** | Everything in `docs/`. Where it says Basalt, it holds for Kimberlite too | The install guide and the console page |
+| **This README** | The order of the installation steps | The text and pictures |
+
+If you do not need these changes, or use Linux, Arm64 or several cards, use [Basalt](https://github.com/jesdga95/basalt). It is the original,
+and new models arrive there first. The heart in the web console leads to the support page of Basalt's author, not to this project.
 
 ## Get started
 
@@ -201,7 +219,7 @@ need a second card or a missing model file did not run. Linux was not tested.
 
 MIT, like Basalt and Strata: [LICENSE](LICENSE), [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
-Nearly all of this code was written by Jesús Gulfo and the [Basalt contributors](https://github.com/jesdga95/basalt/graphs/contributors).
-Basalt started from [Strata](https://github.com/Niko1221/Strata). If you like this, give them a star too.
+Thank you to Jesús Gulfo and the [Basalt contributors](https://github.com/jesdga95/basalt/graphs/contributors), who wrote nearly all of this
+code, and to Niko1221 for [Strata](https://github.com/Niko1221/Strata), where it began. If you like Kimberlite, give them a star too.
 
 Models are not included and have their own licences.

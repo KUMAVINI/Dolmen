@@ -2,7 +2,7 @@
 /* The Console view: the dashboard (model, slots, live numbers). It registers with shell.js, which calls start() when the view is shown and
    stop() when it is hidden; everything that runs on its own (the log stream, the animation frames, the saver) lives between the two. */
 (globalThis.BTViews ??= {}).console = (() => {
-const { $, clamp, num, fmt, clock, gib, esc, html, text, title, tick, storeGet, storeSet, tail, stats, nice, lines, poly, area, baseLine, spark, miniChart, hoverChart, big, dur, cached, usd, heatAt, heatTop } = BTConsoleKit;
+const { GEM, $, clamp, num, fmt, clock, gib, esc, html, text, title, tick, storeGet, storeSet, tail, stats, nice, lines, poly, area, baseLine, spark, miniChart, hoverChart, big, dur, cached, usd, heatAt, heatTop } = BTConsoleKit;
 const { link, bar, kv, drawSlots, ctxHistory, lastList, cacheList, drawReq } = BTConsolePanes;
 const apiKey = () => BTLock.key();
 let M = null;          // the last combined state snapshot
@@ -18,7 +18,7 @@ const ahead = (o, k) => o == null ? undefined : o[k];
 let gid = 0;
 // a hardware chart: filled line between lo and hi; `limit` draws a dashed line at the top
 function sbChart(a, lo, hi, accent, limit) {
-  const id = `sbg${++gid}`, tint = accent ? "255,122,61" : "154,164,173";
+  const id = `sbg${++gid}`, tint = accent ? "76,200,232" : "154,164,173";
   const segs = lines(a, v => clamp(100 - (v - lo) / (hi - lo) * 100, 1, 99));
   return `<div class="sb-ch"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">`
     + `<stop offset="0" stop-color="rgba(${tint},.16)"/><stop offset="1" stop-color="rgba(${tint},.02)"/></linearGradient></defs>${baseLine}`
@@ -98,7 +98,7 @@ function drawHero(live, hist, reqs, best, slots, total) {
   fig($("#dec-v"), num(dec) ? dec.toFixed(1) : null, "tok/s");
   $("#dec-v").classList.toggle("idle", !liveDec);
   $("#dec-v").style.color = liveDec ? heatAt(Math.max(.56, clamp(dec / heatTop(best.decode && best.decode.tok_s, dec), 0, 1))) : "";
-  heroChart($("#dec-chart"), tail(hist.tok_s), liveDec ? "var(--accent)" : "var(--fg-2)", liveDec ? "rgba(255,122,61,.14)" : "rgba(154,164,173,.08)", dec);
+  heroChart($("#dec-chart"), tail(hist.tok_s), liveDec ? "var(--accent)" : "var(--fg-2)", liveDec ? "rgba(76,200,232,.14)" : "rgba(154,164,173,.08)", dec);
   hoverChart($("#dec-chart"), tail(hist.tok_s));
   const bd = best.decode, bp = bestRead(best, reqs), conv = M.conversation;
   const act = slots.filter(x => x.is_processing).length;
@@ -177,7 +177,7 @@ function buildMap(N, pad = 0) {
   const { c, r, w, h } = mapLayout(N, W, H, 2, pad), g = 2, sx = w + g, sy = h * .75 + g * .87;
   mapCols = c;
   const usedW = c * sx + sx / 2 - g, usedH = r * sy + h * .25, ox = 1 + pad * sx, oy = (H - usedH) / 2;   // flush left with the text above, centred in the height
-  const pts = (cx, cy) => [0, 1, 2, 3, 4, 5].map(k => { const a = Math.PI / 3 * k - Math.PI / 2; return `${(cx + Math.cos(a) * h / 2).toFixed(1)},${(cy + Math.sin(a) * h / 2).toFixed(1)}`; }).join(" ");
+  const pts = (cx, cy) => GEM.map(([x, y]) => `${(cx + x * h / 2).toFixed(1)},${(cy + y * h / 2).toFixed(1)}`).join(" ");
   let p = "";
   const xs = new Float32Array(N), ys = new Float32Array(N);
   for (let i = 0; i < N; i++) {
@@ -275,7 +275,7 @@ function actLoop(now) {
 }
 function actHex(g, x, y, R) {
   g.beginPath();
-  for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k - Math.PI / 2, px = x + Math.cos(a) * R, py = y + Math.sin(a) * R; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+  GEM.forEach(([a, b], k) => k ? g.lineTo(x + a * R, y + b * R) : g.moveTo(x + a * R, y + b * R));
   g.closePath();
 }
 // one frame, dt seconds after the last (0: a still frame); true while anything is left to draw
@@ -583,7 +583,7 @@ function drawHw(hw, st, hist, eng) {
    middle one ember. Canvas at 8 frames a second, skipped while the tab is hidden and stopped when a model loads;
    prefers-reduced-motion draws one still frame. ---- */
 const SS = { on: false, timer: 0, cells: [], hot: [], mark: [], W: 0, H: 0, R: 19, t0: 0 };
-const STONE = [[26, 32, 37], [34, 42, 49], [40, 49, 58], [44, 53, 62], [31, 38, 44]];
+const STONE = [[20, 34, 47], [26, 43, 58], [31, 51, 68], [35, 56, 74], [24, 39, 53]];
 const mix = (a, b, f) => a.map((x, k) => Math.round(x + (b[k] - x) * f));
 function saverLayout() {
   const c = $("#ss"), r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
@@ -601,7 +601,7 @@ function saverLayout() {
 }
 function hexPath(g, x, y, R) {
   g.beginPath();
-  for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k - Math.PI / 2, px = x + Math.cos(a) * (R - 1.2), py = y + Math.sin(a) * (R - 1.2); k ? g.lineTo(px, py) : g.moveTo(px, py); }
+  GEM.forEach(([a, b], k) => k ? g.lineTo(x + a * (R - 1.2), y + b * (R - 1.2)) : g.moveTo(x + a * (R - 1.2), y + b * (R - 1.2)));
   g.closePath();
 }
 function saverFrame(still) {
@@ -617,11 +617,11 @@ function saverFrame(still) {
   const heat = new Map(SS.hot.map(h => [h.i, 1 - (t - h.t) / 9]));
   SS.cells.forEach((c, i) => {
     const d = (c.x + c.y) - pos, band = Math.exp(-(d * d) / (2 * 200 * 200));
-    let col = mix(c.base, [92, 104, 116], band * .7);
-    if (SS.mark.includes(i)) col = mix(col, [70, 82, 94], .75);
+    let col = mix(c.base, [84, 116, 140], band * .7);
+    if (SS.mark.includes(i)) col = mix(col, [62, 92, 114], .75);
     const h = heat.get(i);
-    if (h != null) col = h > .7 ? mix([242, 102, 43], [255, 181, 71], (h - .7) / .3) : mix(col, h > .35 ? [242, 102, 43] : [184, 64, 26], Math.min(1, h / .35));
-    if (i === SS.mark[0]) col = [242, 102, 43];
+    if (h != null) col = h > .7 ? mix([53, 182, 218], [165, 238, 250], (h - .7) / .3) : mix(col, h > .35 ? [53, 182, 218] : [27, 106, 145], Math.min(1, h / .35));
+    if (i === SS.mark[0]) col = [53, 182, 218];
     hexPath(g, c.x, c.y, SS.R); g.fillStyle = `rgb(${col})`; g.fill();
   });
 }

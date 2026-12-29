@@ -98,7 +98,7 @@ const dur = ms => !num(ms) || ms <= 0 ? "-" : ms < 60000 ? BTI18N.t('ui.seconds'
 const cached = (conv, live) => !["unloaded", "asleep", "loading"].includes(live.state) && conv && num(conv.parked) && conv.parked > 0;
 const usd = v => !num(v) || v === 0 ? "$0" : v < 0.01 ? `$${v.toFixed(4)}` : v < 1 ? `$${v.toFixed(3)}` : v < 100 ? `$${v.toFixed(2)}` : `$${fmt(v, 2)}`;
 /* ---- the heat scale: 0..400 tok/s and up; only the colour of the live decode and prefill numbers uses it ---- */
-const HEAT = [[0, [42, 51, 60]], [.30, [90, 42, 30]], [.48, [184, 64, 26]], [.64, [242, 102, 43]], [.82, [255, 181, 71]], [1, [255, 241, 214]]];
+const HEAT = [[0, [32, 57, 78]], [.30, [23, 63, 90]], [.48, [27, 106, 145]], [.64, [53, 182, 218]], [.82, [165, 238, 250]], [1, [240, 252, 255]]];
 function heatAt(t) {
   t = clamp(t, 0, 1);
   const i = HEAT.findIndex(s => s[0] >= t), b = HEAT[Math.max(1, i)], a = HEAT[Math.max(0, i - 1)];
@@ -106,5 +106,7 @@ function heatAt(t) {
   return `rgb(${a[1].map((c, k) => Math.round(c + (b[1][k] - c) * f)).join(",")})`;
 }
 const heatTop = (best, v) => Math.max(400, Math.ceil((Math.max(best || 0, v || 0) * 1.1) / 100) * 100);
-return { $, clamp, num, fmt, p2, clock, gib, esc, html, text, title, kt, lim, tick, API, storeGet, storeSet, tail, stats, busyStats, nice, lines, poly, area, baseLine, spark, miniChart, hoverChart, big, dur, cached, usd, heatAt, heatTop };
+// a cut gem seen from the side, the shape of an expert's cell: its corners around 0,0 for a cell of radius 1
+const GEM = [[-.5, -.74], [.5, -.74], [.87, -.22], [0, .97], [-.87, -.22]];
+return { GEM, $, clamp, num, fmt, p2, clock, gib, esc, html, text, title, kt, lim, tick, API, storeGet, storeSet, tail, stats, busyStats, nice, lines, poly, area, baseLine, spark, miniChart, hoverChart, big, dur, cached, usd, heatAt, heatTop };
 })();

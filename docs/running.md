@@ -182,7 +182,7 @@ view, not a transaction across all engine and router state; `/metrics`, `/slots`
 for external clients. Each SSE endpoint permits up to eight concurrent clients. The Logs tab receives live console
 lines from `/api/logs/stream`, reconnects from its last cursor, and reports server restarts or lines lost from the
 bounded buffer. Both log endpoints require the API key when one is configured; the page sends it in the Authorization
-header. The chat, Salty, the Benchmark, the Share card and the Requests page are on [the web console](console.md). The top of
+header. The chat, its helper, the Benchmark, the Share card and the Requests page are on [the web console](console.md). The top of
 the page always shows:
 
 
@@ -251,7 +251,7 @@ the model controls (`/load`, `/unload`, `/sleep`, `/wake`, `/v1/load`, `/v1/unlo
 `/v1/vram`, `/v1/trace`, `/v1/cache/clear`, `/api/pricing`, `/api/totals-reset`). `--port` serves everything else: `/v1/*`, the Anthropic
 paths, Kobold, the tokenizer routes, `/metrics`, `/props`, `/slots`. Each answers 404 for the other's routes;
 `/health` and `/api/health` answer on both. `--api-key` guards both as on one port: the page loads without it, its data
-needs it. The chat, Salty and the Benchmark call `--port` at the host the browser opened the page by (or at `--host` when
+needs it. The chat, its helper and the Benchmark call `--port` at the host the browser opened the page by (or at `--host` when
 that is one address other than `--web-host`), and the API port lets the page in through CORS without a `--cors-origin`.
 `--open` opens the page's port. A port in use stops the start, naming its flag, and so do `--web-port` equal to `--port`
 and `--web-host` without `--web-port`.

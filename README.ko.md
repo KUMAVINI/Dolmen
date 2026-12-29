@@ -4,15 +4,17 @@
 
 **12GB 그래픽카드와 RAM 32GB인 Windows PC에서 95B 모델을 초당 약 28토큰으로 돌립니다.**
 
-Kimberlite(킴벌라이트)는 메모리보다 큰 모델을 Windows PC에서 돌리기 위한 로컬 LLM 엔진입니다.
-[Basalt](https://github.com/jesdga95/basalt) v0.12.0을 고쳐 만들었고, 같은 `.basalt` 파일을 추가 압축 없이 그대로 읽습니다.
+**Kimberlite(킴벌라이트)는 [Basalt](https://github.com/jesdga95/basalt)를 개조한 엔진입니다.** Basalt는 Jesús Gulfo와 기여자들이 만들었고, 코드
+대부분이 그분들의 것입니다. Kimberlite는 큰 모델이 Windows에서 RAM과 SSD를 쓰는 방식을 바꿨습니다. 메모리보다 큰 모델을 돌리는 PC를 위한
+것입니다. 같은 `.basalt` 파일을 추가 압축 없이 그대로 읽습니다.
 
-킴벌라이트는 땅속 깊은 곳의 다이아몬드를 지표로 끌어올리는 화산암입니다. 이 엔진은 SSD에 있는 큰 모델의 조각을 끌어올립니다.
+이름도 Basalt(현무암)를 따라 지었습니다. 킴벌라이트는 땅속 깊은 곳의 다이아몬드를 지표로 끌어올리는 화산암입니다. 이 엔진은 SSD에 있는 큰
+모델의 조각을 끌어올립니다.
 
-> 비공식 버전입니다. Basalt나 Strata 제작자가 만들거나 보증한 것이 아닙니다.
+> 비공식 버전입니다. Basalt나 Strata 제작자가 만들거나 보증한 것이 아닙니다. [Basalt에서 온 것과 바꾼 것](#basalt에서-온-것)
 
 <p align="center"><img src="assets/demo.gif" alt="웹 콘솔에서 답변하는 95B 모델, 실제 속도로 녹화" width="820"></p>
-<p align="center"><sub>RTX 5070과 RAM 32GB에서 돌린 Mistral 5 Nano 95B. 빨리 감기 없는 실제 속도입니다. 답변 전에 생각하는 30초는 잘라 냈습니다.</sub></p>
+<p align="center"><sub>RTX 5070과 RAM 32GB에서 돌린 Mistral 5 Nano 95B. 빨리 감기 없는 실제 속도입니다. 답변 전에 생각하는 49초는 잘라 냈습니다.</sub></p>
 
 ## 얼마나 빠른가
 
@@ -74,6 +76,23 @@ MoE 모델은 작은 조각이 많이 모인 모델입니다. 95B 모델은 28�
 - **Qwen4가 한국어도 미리 짐작합니다.** 다음 단어를 짐작하는 목록에 한국어가 거의 없어서 채워 넣었습니다.
 
 모델은 건드리지 않았습니다. 파일에 있는 가중치를 그대로 씁니다.
+
+## Basalt에서 온 것
+
+Kimberlite는 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](https://github.com/jesdga95/basalt/commit/f3f0a0d9d9c66c4a6e4624ee295224ef11b15c42))로
+시작했습니다. Basalt는 [Strata](https://github.com/Niko1221/Strata)에서 시작한 프로젝트입니다.
+
+| 부분 | Basalt에서 온 것 | Kimberlite에서 바꾼 것 |
+|---|---|---|
+| **엔진** | GPU·CPU 계산 코드, 모든 모델 지원, VRAM·RAM·SSD에 전문가를 나눠 두는 구조, 다음 단어 짐작 | RAM 나누기, SSD 읽기, 길게 이어 쓰기(위에 적은 것들) |
+| **모델 파일** | `.basalt` 형식, 변환 도구, Hugging Face에 올라온 모델 파일 | 없음 |
+| **서버** | OpenAI·Anthropic API, 설정 | 없음 |
+| **웹 화면** | 디자인, 배치, 모든 기능 | 이름, 아이콘, 색, 칸 모양. 캐릭터와 캐릭터 공유 카드는 뺐습니다 |
+| **문서** | `docs/` 전체. Basalt라고 적힌 내용은 Kimberlite에도 해당합니다 | 설치 안내와 웹 화면 문서 |
+| **이 README** | 설치 단계의 순서 | 글과 그림 |
+
+이 변경이 필요 없거나 Linux, Arm64, 그래픽카드 여러 장을 쓴다면 [Basalt](https://github.com/jesdga95/basalt)를 쓰세요. 그쪽이 원본이고 새 모델도
+먼저 들어옵니다. 웹 화면의 하트는 이 프로젝트가 아니라 Basalt 제작자의 후원 페이지로 연결됩니다.
 
 ## 사용법
 
