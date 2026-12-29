@@ -1,0 +1,207 @@
+<p align="center"><img src="assets/kimberlite-banner.svg" alt="Kimberlite: big models up from the deep" width="100%"></p>
+
+<p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
+
+**A 95B model on a 12 GB graphics card and 32 GB of RAM, on Windows, at about 28 tokens a second.**
+
+Kimberlite is a local LLM engine for Windows PCs whose model is bigger than their memory. It is a modified build of
+[Basalt](https://github.com/jesdga95/basalt) v0.12.0 and reads the same `.basalt` files, with no extra compression.
+
+Kimberlite is the volcanic rock that carries diamonds up from deep underground. This engine carries the parts of a large
+model up from the SSD.
+
+> Unofficial. Not made or endorsed by the authors of Basalt or Strata.
+
+<p align="center"><img src="assets/demo.gif" alt="The 95B model answering in the web console, recorded at real speed" width="820"></p>
+<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The half minute it thought first is cut out.</sub></p>
+
+## How fast
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-en-dark.svg"><img src="assets/speed-en-light.svg" alt="Speed and SSD reads of Basalt and Kimberlite on the 95B model" width="820"></picture></p>
+
+One PC for every number: RTX 5070 12 GB, Core i7-12700F, 32 GB DDR4-3200, WD Blue SN570 NVMe SSD, Windows 11. Same model file,
+same questions, and the same options for both engines (the ones in [step 6](#6-start)).
+
+| Model | Size | Basalt 0.12 | Kimberlite | |
+|---|---:|---:|---:|---|
+| **Mistral 5 Nano 95B** | 55 GB | 24.5 tok/s | **28.3 tok/s** | **+15 %** |
+| Qwen4 35B A3B, everyday questions | 32 GB | 173 | 179 | about the same, Korean +6 % |
+| Qwen4 35B A3B, structured text | 32 GB | 612 | **1,001** | **+64 %** |
+| Gemma 4 26B A4B, everyday questions | 17 GB | 145 | 141 | about the same |
+| Gemma 4 26B A4B, structured text | 17 GB | 331 | 326 | about the same |
+
+<details>
+<summary>How this was measured, and what it does not show</summary>
+
+- **95B:** ten questions (Korean, English, code) that were not used for tuning, 250 tokens each, in turn with Basalt and with the
+  order swapped: five runs of each engine. Averaged over the runs, Kimberlite was faster on every question,
+  by 2 to 29 %.
+- **It needs free RAM.** The five pairs of runs ranged from 2 to 29 %. In the two pairs where both engines started with the same free
+  RAM it was 17 % both times. In the other three it differed by about 2 GB: once Kimberlite had less (2 %), twice it had more (13 and
+  29 %). The table is the average of all five.
+- **It uses more RAM:** about 5.5 GB stayed free while the 95B model answered, 6.5 GB with Basalt.
+- **Everyday questions:** 18 questions, 400 tokens each. **Structured text:** the `struct` test of `basalt-bench`, once each.
+- Reading a long prompt is as fast as in Basalt.
+- Only this PC and these three models were tested. Results from other cards are welcome in the issues.
+
+</details>
+
+### How much RAM do you have?
+
+The gain on the 95B model comes from reading less from the SSD, so it depends on your RAM:
+
+| RAM | What to expect with the 95B model |
+|---|---|
+| **32 GB** | What Kimberlite is made for: +15 % on the test PC. |
+| **48 GB** | Fewer experts are left on the SSD, so the gain is smaller. Not measured. |
+| **64 GB or more** | All experts (46 GB) fit in RAM. These changes switch themselves off and it runs like Basalt. Not measured. |
+
+The RAM and SSD changes work with Mistral 5 models so far. The longer copies on Qwen4 do not depend on RAM.
+
+## What is different
+
+A mixture-of-experts model is made of many small parts. The 95B model has 512 experts in each of 28 layers and uses 10 of them a
+layer for each token. All of them together do not fit in 12 GB of VRAM and 32 GB of RAM, so some have to come from the SSD, and that
+is where the time goes.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pieces-en-dark.svg"><img src="assets/pieces-en-light.svg" alt="Where the experts of the 95B model live: graphics card, RAM and SSD" width="820"></picture></p>
+
+- **Around the Windows file cache.** Windows keeps a copy of everything a program reads, so each expert sat in RAM twice. Kimberlite
+  reads straight into its own memory, and free RAM no longer drains away while it answers.
+- **One read for each expert.** Windows runs such reads of an open model file one at a time. Many small ones then crawl, so an expert is
+  fetched in a single piece.
+- **RAM goes where it is needed.** The first layers change their experts far more often than the last ones. They get up to 3.6 times
+  the places, from the same amount of RAM.
+- **Room for your other programs.** 2 GB stay reserved, and 2 GB more are left alone when the engine starts.
+- **Long copies on Qwen4.** When an answer repeats text it has seen, like JSON, tables or an edited file, up to 32 tokens are checked at
+  once on a 12 GB card, and one changed word no longer switches the copying off.
+- **Korean drafting for Qwen4.** The drafter only guessed from a list with almost no Korean words. The list now has them.
+
+None of this touches the model. The weights are the ones in the file.
+
+## Get started
+
+You need:
+
+| | |
+|---|---|
+| **Graphics card** | NVIDIA RTX 50 series (Blackwell). Older cards do not work. |
+| **Driver** | R580 or newer |
+| **RAM** | 32 GB for the 95B model |
+| **SSD** | NVMe, with 60 GB free for the 95B model |
+| **System** | Windows 10 (1903 or newer) or 11, 64-bit |
+
+### 1. Unpack
+
+Download the ZIP from [Releases](https://github.com/KUMAVINI/Kimberlite/releases/latest), extract it, open the folder that holds `bin` and
+`serve`, right-click an empty spot and choose **Open in Terminal**.
+
+### 2. Python parts
+
+[uv](https://docs.astral.sh/uv/getting-started/installation/) sets up a private Python inside the folder.
+
+```powershell
+winget install --id=astral-sh.uv -e
+```
+
+Close the terminal, open it again in the same folder, then:
+
+```powershell
+uv sync
+```
+
+### 3. cuBLAS
+
+This NVIDIA library is not in the ZIP. Skip this step if the CUDA 13 toolkit is installed. The download is about 400 MB:
+
+```powershell
+curl.exe -L -o cublas.zip https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.0.2.14-archive.zip
+Expand-Archive cublas.zip cublas
+Copy-Item cublas\*\bin\x64\cublas*_13.dll bin
+```
+
+### 4. Check
+
+```powershell
+.\bin\basalt.exe doctor
+```
+
+It should end with `no problems found`. A warning about FFmpeg only concerns video.
+
+### 5. Download a model
+
+| Model | Download | Good for |
+|---|---:|---|
+| Mistral 5 Nano 95B | 55 GB | the largest one for this kind of PC |
+| Qwen4 35B A3B | 32 GB | fast everyday use |
+| Gemma 4 26B A4B | 17 GB | small and quick to load |
+
+```powershell
+# Mistral 5 Nano 95B
+uv tool run --from huggingface-hub hf download jesdga/Mistral-5-Nano-Basalt Mistral-5-Nano-Preview-MXFP4.basalt --local-dir models
+
+# Qwen4 35B A3B
+uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir models
+
+# Gemma 4 26B A4B
+uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B-A4B-it-NVFP4-F8.basalt --local-dir models
+```
+
+### 6. Start
+
+```powershell
+# Mistral 5 Nano 95B
+.\bin\basalt.exe serve --model models\Mistral-5-Nano-Preview-MXFP4.basalt --gpu 0 --max-context 32768
+
+# Qwen4 35B A3B
+.\bin\basalt.exe serve --model models\Qwen4-35B-A3B-NVFP4.basalt --gpu 0 --max-context 32768 --kv int8 --spec 32
+
+# Gemma 4 26B A4B
+.\bin\basalt.exe serve --model models\Gemma-4-26B-A4B-it-NVFP4-F8.basalt --gpu 0 --max-context 32768 --kv fp8 --spec 16
+```
+
+Open <http://127.0.0.1:8080> and chat. Ctrl+C in the terminal stops the engine. Next time, only this step is needed.
+
+**Use it from other programs:** it speaks the OpenAI API at `http://127.0.0.1:8080/v1` and the Anthropic API. The program is still called
+`basalt.exe`, so tools made for Basalt work with it. Everything else is in the [documentation](docs/running.md).
+
+## Tips for the 95B model
+
+- Close games and heavy browser windows **before** starting. The engine takes what is free at that moment.
+- Keep the model on your fastest NVMe SSD. A hard disk or USB drive is far too slow.
+- If you need more room for other programs, add `--ram-reserve-mib 6144`. It answers more slowly then.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `cuBLAS` is missing | Do step 3 again. Both `cublas64_13.dll` and `cublasLt64_13.dll` must be in `bin`. |
+| `RAM low ... request stopped` | Another program took the RAM. Close it, or restart the engine while it is open. |
+| No Python environment | Run `uv sync` in the folder that holds `pyproject.toml`. |
+| Port 8080 is in use | Add `--port 8081` and open that address. |
+| Out of memory on the card | Close other programs that use the card, or lower `--max-context`. |
+
+## Files it reads
+
+`.basalt` files, the same ones as Basalt v0.12.0, for [all the models it supports](docs/models/index.md). GGUF files of supported models
+can be converted with [tools/convert](docs/model-file.md#build-a-pack-from-a-gguf). Only the three models above were tested here.
+
+## Build
+
+Visual Studio 2022 with the C++ workload and the CUDA 13 toolkit:
+
+```powershell
+cmake --workflow --preset release
+```
+
+The CPU tests that ran on the PC above pass. Nine GPU tests fail there, and the same nine fail in unmodified Basalt. Tests that
+need a second card or a missing model file did not run. Linux was not tested.
+
+## Thanks and licence
+
+MIT, like Basalt and Strata: [LICENSE](LICENSE), [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+
+Nearly all of this code was written by Jesús Gulfo and the [Basalt contributors](https://github.com/jesdga95/basalt/graphs/contributors).
+Basalt started from [Strata](https://github.com/Niko1221/Strata). If you like this, give them a star too.
+
+Models are not included and have their own licences.
