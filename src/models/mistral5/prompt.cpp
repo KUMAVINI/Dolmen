@@ -283,7 +283,7 @@ void PromptPath::free_all() {
     if (copy_) cudaStreamSynchronize(copy_);
     if (kv_copy_) cudaStreamSynchronize(kv_copy_);
     file_ring_.begin_pass();   // drops what an unfinished pass had read ahead
-    file_on_ = false;
+    file_on_ = picks_ = false;
     for (void* p : bufs_.owned) cudaFree(p);
     bufs_.owned.clear();
     bufs_.base = nullptr;
@@ -662,6 +662,16 @@ bool PromptPath::begin(cudaStream_t st, int rows, bool& windows, std::string& er
     if (!alloc_scan_fork(protect, protect ? loan : bufs_.left, kMargin, untouched, err)) return false;
     if (!alloc_gdp_tc_buf(protect, untouched, kMargin, untouched, err)) return false;
     int reused = 0, ready = 0, files = 0;
+    if (!tier->file_mapped()) {   // a tier whose visits read the file: it is mapped only if the prompt cannot read it ahead
+        bool any = false;
+        for (int l = 0; l < NL && !any; ++l)
+            for (int e = 0; e < NE && !any; ++e) any = tier->file_only(l, e);
+        if (any) open_files();
+        if (any && !file_ring_.is_open() && !m_.tier()->map_file(err)) {
+            free_all();
+            return false;
+        }
+    }
     ram_.assign((size_t) NL, {});
     std::vector<const void*> up((size_t) NL * NE), dn((size_t) NL * NE);
     for (int l = 0; l < NL; ++l) {
@@ -681,12 +691,13 @@ bool PromptPath::begin(cudaStream_t st, int rows, bool& windows, std::string& er
             }
             if (!dev) {
                 Staged x{0, tier->host_blob(l, e), m_.pack().experts[(size_t) l].blob_bytes};
+                x.expert = e;
                 x.batch = x.host && tier->pinned_blob(l, e) != nullptr;
-                if (x.host && !src.peer && !tier->ram_blob(l, e)) {
+                if (tier->file_only(l, e)) {
                     x.file = true, x.at = m_.pack().experts_range.offset + m_.pack().experts[(size_t) l].offset + (uint64_t) e * x.bytes;
                     ++files;
                 }
-                if (!x.host) {   // a second card's home
+                if (!x.host && !x.file) {   // a second card's home
                     if (!src.peer || nb >= bounce_.n) {
                         free_all();
                         err = "expert " + std::to_string(e) + " of layer " + std::to_string(l) + " has no place to copy from";
@@ -697,7 +708,7 @@ bool PromptPath::begin(cudaStream_t st, int rows, bool& windows, std::string& er
                 // Layers 0 and 1 start at the front of each staging half. Store displaced
                 // copies for layers 2 and 3 at the back, clear of the first layer in that half.
                 const uint8_t* save = nullptr;
-                if (l < staged_layers && x.host && tail > occupied) {
+                if (l < staged_layers && !x.peer && tail > occupied) {
                     const uint8_t* src_ptr = tier->lent_copy(l, e, loan);
                     const uintptr_t src_addr = (uintptr_t) src_ptr, begin = (uintptr_t) staging_;
                     // The initial clear has already consumed any slot overlapping staging.
@@ -826,7 +837,7 @@ bool PromptPath::issue(int l, int rows, cudaStream_t st, std::string& err) {
     const size_t n_cards = m_.tier()->peers().size();
     std::vector<char> on_card(n_cards, 0);
     for (const Staged& x : ram_[(size_t) l])
-        if (!x.host) on_card[(size_t) x.card] = 1;
+        if (x.peer) on_card[(size_t) x.card] = 1;
     const auto direct_of = [&](size_t card) { return !direct_.empty() && direct_[card]; };
     // otherwise a second card's homes go out to the bounce first, on its own link, once the copies in of this half before have landed
     for (size_t card = 0; card < n_cards; ++card) {
@@ -834,7 +845,7 @@ bool PromptPath::issue(int l, int rows, cudaStream_t st, std::string& err) {
         const core::OnDevice there(m_.tier()->peers()[card]->device());   // back on the main card also when a copy is refused
         cudaStreamWaitEvent(bounce_.st[card], copied_[b], 0);
         for (const Staged& x : ram_[(size_t) l]) {
-            if (x.host || x.card != (int) card) continue;
+            if (!x.peer || x.card != (int) card) continue;
             batch_dst_.push_back(bounce_slot(b, x.bk));
             batch_src_.push_back(x.peer);
             batch_len_.push_back(x.bytes);
@@ -847,9 +858,9 @@ bool PromptPath::issue(int l, int rows, cudaStream_t st, std::string& err) {
         batch_src_.push_back(x.host);
         batch_len_.push_back(x.bytes);
     };
-    if (file_on_) read_files(l);   // they land while the RAM tier's go over the link
+    if (file_on_ && !picks_) read_files(l);   // they land while the RAM tier's go over the link
     for (Staged& x : ram_[(size_t) l]) {
-        if (!x.host) continue;
+        if (x.peer || (x.file && picks_)) continue;   // (read_chosen() sees to the file's)
         if (x.ready) {
             x.ready = false;
         } else if (x.batch) {
@@ -906,7 +917,7 @@ bool PromptPath::issue(int l, int rows, cudaStream_t st, std::string& err) {
         if (!on_card[card]) continue;
         if (direct_of(card)) {   // one hop: the second card's memory into the staging, on the main card's copy stream
             for (const Staged& x : ram_[(size_t) l]) {
-                if (x.host || x.card != (int) card) continue;
+                if (!x.peer || x.card != (int) card) continue;
                 batch_dst_.push_back(staging_ + ((size_t) b * stage_n_ + x.k) * slot);
                 batch_src_.push_back(x.peer);
                 batch_len_.push_back(x.bytes);
@@ -915,7 +926,7 @@ bool PromptPath::issue(int l, int rows, cudaStream_t st, std::string& err) {
         } else {
             cudaStreamWaitEvent(copy_, bounce_.out[card * 2 + b], 0);
             for (const Staged& x : ram_[(size_t) l]) {
-                if (x.host || x.card != (int) card) continue;
+                if (!x.peer || x.card != (int) card) continue;
                 batch_dst_.push_back(staging_ + ((size_t) b * stage_n_ + x.k) * slot);
                 batch_src_.push_back(bounce_slot(b, x.bk));
                 batch_len_.push_back(x.bytes);
@@ -923,13 +934,14 @@ bool PromptPath::issue(int l, int rows, cudaStream_t st, std::string& err) {
             flush_copies(cudaMemcpyHostToDevice, copy_);
         }
     }
-    if (file_on_ && !copy_files(l, st, err)) return false;
+    if (file_on_ && !picks_ && !copy_files(l, st, err)) return false;
     cudaEventRecord(copied_[b], copy_);
     return true;
 }
 
 void PromptPath::start(cudaStream_t st) {
     first_pending_ = staging_ && m_.geo().n_moe > 0 && !routed_;
+    picks_ = one_chunk_ && first_pending_ && file_on_;
     pass_rows_ = 0;
     if (!first_pending_) return;
     cudaEventRecord(done_[0], st);   // the previous pass has finished reading both buffers

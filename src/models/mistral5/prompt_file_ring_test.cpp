@@ -212,7 +212,7 @@ void test_passes(const std::string& path, int fd) {
             const Banks host(banks);
             PromptFileRing ring;
             std::string err;
-            CHECK(ring.open(path, fd, g_file.size(), host.host, banks, kLargest, err));
+            CHECK(ring.open(path, fd, g_file.size(), host.host, banks, kLargest, err, /*mapped=*/banks % 2 == 0));
             if (!ring.is_open()) return;
             Card card(lag);
             whole_pass(ring, card, make_plan(rng, {20, 8, 0, 9, 24, 1}));

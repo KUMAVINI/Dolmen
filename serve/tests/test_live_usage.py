@@ -443,7 +443,7 @@ class WebApp(unittest.TestCase):
         code, ctype, body = self.get("/")
         self.assertEqual(code, 200)
         self.assertIn("text/html", ctype)
-        for name, want in (("page.css", "text/css"), ("words.js", "javascript"), ("ground.js", "javascript"),
+        for name, want in (("page.css", "text/css"), ("words.js", "javascript"), ("stones.js", "javascript"),
                            ("page.js", "javascript"), ("icon.svg", "image/svg+xml")):
             with self.subTest(name=name):
                 v = hashlib.sha256((ROOT / "serve" / "page" / name).read_bytes()).hexdigest()[:10]

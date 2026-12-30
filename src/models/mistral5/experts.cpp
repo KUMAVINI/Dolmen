@@ -273,7 +273,7 @@ struct TierExperts::Impl {
                 const uint8_t* hb = nullptr;
                 if (s.dev) t = (unsigned long long) s.dev;
                 else if (const auto* copy = copies.get(l, e)) t = (unsigned long long) copy;
-                else if (!s.peer && !(hb = tier->host_blob(l, e))) {
+                else if (!s.peer && !(hb = tier->host_blob(l, e)) && !tier->visit_reads()) {   // (a visit reads it)
                     err = "mistral5: expert " + std::to_string(e) + " of layer " + std::to_string(l) + " has no place";
                     residency.fail();
                     return false;

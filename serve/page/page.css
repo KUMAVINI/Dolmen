@@ -1,43 +1,65 @@
-/* Kimberlite's first page. The colours are those of a kimberlite pipe: yellow ground at the surface, blue ground below it,
-   and garnet, the mineral prospectors follow to one, for everything that can be pressed. */
+/* Dolmen's first page: an engine built like a dolmen. Granite in four tones, steel for what is bolted on, the yellow of lichen for
+   what is running. Moss green is for everything that can be pressed. */
 :root {
   color-scheme: light;
-  --paper: #f3f6f6; --ink: #17282c; --soft: #566a6e; --line: #d3dddd; --field: #ffffff;
-  --yellow: #e2bd5e; --yellow-ink: #2c2308; --sage: #93aa9c; --sage-ink: #13211c; --blue: #2b4d5a; --blue-ink: #eaf3f4;
-  --pipe: #5d6f63; --stone: #ffffff; --garnet: #96284a; --garnet-ink: #ffffff; --code: #e6ecec;
+  --paper: #eef1ef; --ink: #20251f; --soft: #5a6357; --line: #d0d6ce; --field: #fbfcfb; --code: #e1e6e0;
+  --top: #cdd0c8; --front: #aaaea5; --side: #898e85; --under: #60655d; --crack: #7b8077; --on: #171b16; --on-soft: #343a32;
+  --light: #f0dc62; --steel: #4b524d; --bolt: #c9cdc4; --hole: #1d2320; --metal: #c4c9c3; --turf: #55624c; --turf-ink: #f4f8ef; --press: #47652f; --press-ink: #ffffff;
   --text: "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   --title: "Segoe UI Variable Display", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
 }
 :root[data-light="dark"] {
   color-scheme: dark;
-  --paper: #132024; --ink: #e3ecec; --soft: #9bb0b3; --line: #2a3d42; --field: #1a2a2f;
-  --yellow: #a8842f; --yellow-ink: #fff8e2; --sage: #4c6457; --sage-ink: #eef5f0; --blue: #1c3844; --blue-ink: #e0edf0;
-  --pipe: #33433b; --stone: #f4fbff; --garnet: #d0597e; --garnet-ink: #1d060e; --code: #22343a;
+  --paper: #141a1d; --ink: #e7ebe4; --soft: #a2ab9f; --line: #2c3533; --field: #1b2326; --code: #232c2d;
+  --top: #7b817a; --front: #575d56; --side: #434943; --under: #2a2f2b; --crack: #3a403b; --on: #f5f7f2; --on-soft: #dde2d9;
+  --light: #f2df6c; --steel: #9aa19a; --bolt: #30362f; --hole: #0b0f0e; --metal: #a5aca4; --turf: #2c3829; --turf-ink: #d9e3d2; --press: #a3c471; --press-ink: #131c0a;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
-body { display: grid; grid-template-columns: clamp(320px, 35vw, 540px) minmax(0, 1fr); background: var(--paper); color: var(--ink); font: 16px/1.65 var(--text); }
+body { display: grid; grid-template: "cap cap cap" 126px "stones talk far" minmax(0, 1fr) "turf turf turf" auto / clamp(286px, 24vw, 320px) minmax(0, 1fr) clamp(60px, 8vw, 112px); height: 100vh; height: 100dvh; background: var(--paper); color: var(--ink); font: 16px/1.65 var(--text); }
 h1, h2, p, dl, dd { margin: 0; }
 
-/* the ground: one bed of rock for each place a model's parts can be in; ground.js paints it behind the words */
-#ground { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-#ground canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#ground header, .bed { position: relative; padding: 26px 0 0 28px; width: 62%; }
-#ground header { flex: 0 0 auto; min-height: 148px; padding-bottom: 34px; }
-h1 { font: 650 25px/1.2 var(--title); letter-spacing: -.01em; }
-#state { margin-top: 5px; color: var(--soft); font-size: 14px; line-height: 1.45; }
-.bed { flex: var(--deep, 1) 1 0; min-height: 140px; font-size: 14px; line-height: 1.5; }
-.bed h2 { font: 650 17px/1.3 var(--title); }
-.bed .holds { margin-top: 3px; }
-#state, .bed .now { white-space: pre-line; font-variant-numeric: tabular-nums; }
-#gpu { color: var(--yellow-ink); }
-#ram { color: var(--sage-ink); }
-#ssd { color: var(--blue-ink); }
+/* the stones; stones.js draws them behind their words */
+#cap > svg:first-child, .stone > svg, #far > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.front { fill: var(--front); } .top { fill: var(--top); } .side { fill: var(--side); } .fins { fill: var(--side); }
+.under, .plate { fill: var(--steel); } .bolts { fill: var(--bolt); } .bore { fill: var(--hole); }
+.crack { fill: none; stroke: var(--crack); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+#far .fins { fill: var(--front); }
+.crown, .rod { fill: var(--metal); } .rod { opacity: .6; } .rings { stroke: var(--hole); stroke-width: 1.8; }
+.fire { fill: var(--light); opacity: 0; }
+.piston { transform: translateY(var(--rest)); }
+.on .piston { animation: stroke var(--pace) ease-in-out infinite alternate; }
+.on .fire { animation: burn calc(2 * var(--pace)) linear infinite; }
+@keyframes stroke { from { transform: translateY(0); } to { transform: translateY(var(--travel)); } }
+@keyframes burn { 0% { opacity: .95; } 45% { opacity: .1; } 90% { opacity: 0; } 100% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .on .piston, .on .fire { animation: none; } .on .fire { opacity: .8; } }
 
+/* the capstone, wider than what holds it */
+#cap { grid-area: cap; position: relative; z-index: 2; display: flex; align-items: center; gap: 26px; margin: 12px 12px 0; padding: 6px 34px 21px 30px; color: var(--on); }
+#cap > :not(svg:first-child) { position: relative; }
+#dial { flex: none; width: 104px; height: 62px; margin: 2px -10px 0 6px; overflow: visible; }
+#dial path { fill: none; stroke: var(--on); stroke-width: 2.4; }
+#dial .arc { stroke: var(--under); stroke-width: 5; } #dial .lit { stroke: var(--light); stroke-width: 5; stroke-dasharray: 0 200; transition: stroke-dasharray .5s; }
+#dial .needle { fill: var(--on); stroke: none; transform: rotate(-90deg); transform-origin: 50px 52px; transition: transform .5s; } #dial .pin { fill: var(--on); }
+#dial text { fill: var(--on); font: 600 9.5px var(--text); text-anchor: middle; }
+h1 { flex: none; line-height: 0; }
+.name { height: 35px; width: auto; fill: var(--on); }
+#state { flex: 1; min-width: 0; color: var(--on-soft); font-size: 15px; line-height: 1.4; }
+#cap nav { display: flex; gap: 18px; }
+#cap .plain { color: var(--on); }
+/* the near upright: the card, the RAM and the SSD, one on the other */
+#stones { grid-area: stones; display: flex; flex-direction: column; min-height: 0; margin: 0 0 -10px 46px; }
+.stone { position: relative; flex: 1 1 0; min-height: 0; padding: 24px 82px 12px 24px; color: var(--on); font-size: 14px; line-height: 1.45; word-break: keep-all; }
+.stone > :not(svg) { position: relative; }
+.stone h2 { font: 650 18px/1.3 var(--title); }
+.stone .holds { margin-top: 4px; color: var(--on-soft); }
+#state, .stone .now { white-space: pre-line; font-variant-numeric: tabular-nums; }
+.stone .now { margin-top: 5px; }
+#far { grid-area: far; position: relative; margin: 0 34px -10px 0; }
 /* the conversation, set like notes: a question is a heading, its answer the text below it */
-main { display: flex; flex-direction: column; min-width: 0; height: 100vh; height: 100dvh; }
-#talk { flex: 1; overflow-y: auto; padding: 44px clamp(22px, 5vw, 76px) 20px; }
+main { grid-area: talk; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: 18px; }
+#talk { flex: 1; overflow-y: auto; padding: 34px clamp(18px, 4vw, 60px) 20px; }
 #talk > * { max-width: 720px; }
 #start h2, #lock h2 { font: 600 27px/1.35 var(--title); letter-spacing: -.01em; text-wrap: balance; }
 #start p, #lock p { margin-top: 10px; color: var(--soft); }
@@ -63,36 +85,45 @@ details { margin-bottom: 14px; color: var(--soft); font-size: 14.5px; }
 summary { cursor: pointer; width: fit-content; }
 details div { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .foot { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--soft); font-size: 14px; font-variant-numeric: tabular-nums; }
-.foot.bad { color: var(--garnet); }
+.foot.bad { color: var(--press); }
 
-#ask { margin: 0 clamp(22px, 5vw, 76px); max-width: 720px; padding: 13px 12px 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
-#ask:focus-within { border-color: var(--garnet); }
+#ask { margin: 0 clamp(18px, 4vw, 60px); max-width: 720px; padding: 13px 12px 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+#ask:focus-within { border-color: var(--press); }
 textarea { display: block; width: 100%; max-height: 34vh; padding: 0; border: 0; outline: 0; resize: none; background: none; color: inherit; font: inherit; }
 textarea::placeholder { color: var(--soft); opacity: 1; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 9px; font-size: 14px; }
 .row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
 .gap { flex: 1; }
-input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--garnet); }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--press); }
 select, input[type=password] { min-width: 0; max-width: 260px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: inherit; font: inherit; }
 input[type=password] { flex: 1; max-width: none; }
 button { font: inherit; cursor: pointer; }
-.go { padding: 6px 18px; border: 0; border-radius: 6px; background: var(--garnet); color: var(--garnet-ink); font-weight: 600; }
+.go { padding: 6px 18px; border: 0; border-radius: 6px; background: var(--press); color: var(--press-ink); font-weight: 600; }
 .go:disabled { background: var(--line); color: var(--soft); cursor: default; }
-.plain { padding: 0; border: 0; background: none; color: var(--garnet); font-size: 14px; }
-a { color: var(--garnet); }
-.plain:hover, footer a:hover { text-decoration: underline; }
-:focus-visible { outline: 2px solid var(--garnet); outline-offset: 2px; }
+.plain { padding: 0; border: 0; background: none; color: var(--press); font-size: 14px; }
+a { color: var(--press); }
+.plain:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--press); outline-offset: 2px; }
 textarea:focus-visible { outline: 0; }
-main footer { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 clamp(22px, 5vw, 76px); padding: 13px 0 16px; font-size: 14px; }
-main footer a { text-decoration: none; }
+/* the turf the uprights stand in */
+footer { grid-area: turf; position: relative; z-index: 1; padding: 10px 46px 12px; background: var(--turf); font-size: 14px; }
+footer::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 9px; background: var(--turf); clip-path: polygon(0 60%, 7% 20%, 15% 55%, 24% 10%, 33% 60%, 46% 35%, 58% 70%, 69% 25%, 80% 60%, 91% 15%, 100% 50%, 100% 101%, 0 101%); }
+footer a { color: var(--turf-ink); }
+footer :focus-visible, #cap :focus-visible { outline-color: currentColor; }
 
-@media (max-width: 800px) {
+@media (max-width: 860px) {
   html, body { height: auto; }
-  body { display: block; }
-  #ground { height: auto; }
-  #ground header { min-height: 0; padding: 18px 0 26px 20px; }
-  .bed { flex: none; min-height: 0; padding: 16px 0 20px 20px; }
-  main { height: auto; min-height: 62vh; }
-  #talk { overflow: visible; padding-top: 28px; }
-  #ask { position: sticky; bottom: 0; }
+  body { grid-template: "cap" auto "stones" auto "talk" 1fr "turf" auto / minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; height: auto; }
+  #cap { flex-wrap: wrap; gap: 6px 22px; margin: 8px 8px 0; padding: 18px 26px 22px; }
+  .name { height: 26px; }
+  #state { order: 3; flex: 1 0 100%; font-size: 14px; }
+  #cap nav { margin-left: auto; }
+  #cap .crack, .stone .fins, .stone .bore, .stone g { display: none; }
+  #dial { width: 78px; height: 46px; margin: 0; }
+  #stones { flex-direction: row; gap: 7px; margin: 0 24px; }
+  .stone, .stone:first-child { padding: 20px 14px 18px 13px; font-size: 12.5px; line-height: 1.4; }
+  .stone h2 { font-size: 15px; }
+  #far { display: none; }
+  #talk { overflow: visible; padding-top: 26px; }
+  #ask { position: sticky; bottom: 8px; }
 }

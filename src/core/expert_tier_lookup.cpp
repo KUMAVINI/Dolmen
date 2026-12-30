@@ -21,7 +21,8 @@ namespace basalt::core {
 const uint8_t* ExpertTier::blob_of(int layer, int e) const {
     const int32_t r = ram_idx_[(size_t) layer * n_expert_ + e];
     if (r >= 0) return ram_ptr(layer, e);
-    return file_.data() + blob_off_at(layer, e);
+    const uint8_t* file = file_at_.load(std::memory_order_acquire);
+    return file ? file + blob_off_at(layer, e) : nullptr;
 }
 
 const uint8_t* ExpertTier::slot_ptr(int32_t slot) const {
@@ -526,6 +527,7 @@ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading
     };
     read_layer_ = layer;
     blobs_.clear();
+    bool placed = true;
     for (int i = 0; i < k; ++i) {
         reading[i] = false;
         const int e = ids[i];
@@ -541,7 +543,10 @@ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading
         int32_t slot;
         if (tiered_ram(layer)) {
             slot = class_place(e);
-            if (slot < 0) continue;
+            if (slot < 0) {
+                placed = false;
+                continue;
+            }
         } else if (!vacant_ram_.empty() && !vacant_ram_[(size_t) layer].empty()) {
             slot = vacant_ram_[(size_t) layer].back();
             vacant_ram_[(size_t) layer].pop_back();
@@ -549,7 +554,10 @@ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading
             const int v = looks
                 ? core::policy::pick_victim_by_use(&ram_idx_[base], &used[base], looks, n_expert_, ids, k, tick_, recent_span)
                 : core::policy::pick_victim(&ram_idx_[base], &used[base], n_expert_, ids, k);
-            if (v < 0) continue;   // every place holds one of `ids`: the CPU reads this one from the mapped file
+            if (v < 0) {   // every place holds one of `ids`: the CPU reads this one from the mapped file
+                placed = false;
+                continue;
+            }
             slot = ram_idx_[base + v];
             ram_idx_[base + v] = -1;
         }
@@ -560,6 +568,7 @@ bool ExpertTier::read_misses(int layer, const int32_t* ids, int k, bool* reading
         blobs_.push_back({blob_off_at(layer, e), blob_bytes_at(layer, e), place_ptr(layer, slot), &read_states_[read]});
         reading[i] = true;
     }
+    if (!placed && !map_file(err)) return false;
     if (blobs_.empty()) return true;
     read_ += (int64_t) blobs_.size();
     reads_.start(blobs_);

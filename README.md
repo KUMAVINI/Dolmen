@@ -1,31 +1,31 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kimberlite-banner-dark.svg"><img src="assets/kimberlite-banner-light.svg" alt="Kimberlite: big models up from the deep" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dolmen-banner-dark.svg"><img src="assets/dolmen-banner-light.svg" alt="Dolmen: big models on a small PC" width="100%"></picture></p>
 
 <p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
 
-**A 95B model on a 12 GB graphics card and 32 GB of RAM, on Windows, at about 28 tokens a second.**
+**A 95B model on a 12 GB graphics card and 32 GB of RAM, on Windows, at about 30 tokens a second.**
 
-**Kimberlite is a modified version of [Basalt](https://github.com/jesdga95/basalt)** by Jesús Gulfo and its contributors. Nearly all of
-the code is theirs. Kimberlite changes how large models use RAM and the SSD on Windows, for PCs whose model is bigger than their memory.
+**Dolmen is a modified version of [Basalt](https://github.com/jesdga95/basalt)** by Jesús Gulfo and its contributors. Nearly all of
+the code is theirs. Dolmen changes how large models use RAM and the SSD on Windows, for PCs whose model is bigger than their memory.
 It reads the same `.basalt` files, with no extra compression.
 
-The name follows Basalt's: kimberlite is the volcanic rock that carries diamonds up from deep underground. This engine carries the parts
-of a large model up from the SSD.
+A dolmen is a prehistoric tomb: a huge flat stone that people without machines raised onto a few upright ones. This engine puts big
+models on small PCs. That is why the pictures show an engine built like one: a capstone for its head, on finned stone cylinders. Like Basalt and Strata, the name comes from stone. Version 1.0.0 was called Kimberlite.
 
 > Unofficial. Not made or endorsed by the authors of Basalt or Strata. [What comes from Basalt, and what was changed](#built-from-basalt).
 
-<p align="center"><img src="assets/demo.gif" alt="The 95B model answering on Kimberlite's first page, recorded at real speed" width="820"></p>
-<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The 37 seconds it thought before answering are cut out.</sub></p>
+<p align="center"><img src="assets/demo.gif" alt="The 95B model answering on Dolmen's first page, recorded at real speed" width="820"></p>
+<p align="center"><sub>Mistral 5 Nano 95B on an RTX 5070 with 32 GB of RAM. Real speed, not sped up. The 87 seconds it thought before answering are cut out.<br>This answer came at 39.6 tokens a second. The average over ten questions is 31.9.</sub></p>
 
 ## How fast
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-en-dark.svg"><img src="assets/speed-en-light.svg" alt="Speed and SSD reads of Basalt and Kimberlite on the 95B model" width="820"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-en-dark.svg"><img src="assets/speed-en-light.svg" alt="Speed and SSD reads of Basalt and Dolmen on the 95B model" width="820"></picture></p>
 
 One PC for every number: RTX 5070 12 GB, Core i7-12700F, 32 GB DDR4-3200, WD Blue SN570 NVMe SSD, Windows 11. Same model file,
 same questions, and the same options for both engines (the ones in [step 6](#6-start)).
 
-| Model | Size | Basalt 0.12 | Kimberlite | |
+| Model | Size | Basalt 0.12 | Dolmen | |
 |---|---:|---:|---:|---|
-| **Mistral 5 Nano 95B** | 55 GB | 24.5 tok/s | **28.3 tok/s** | **+15 %** |
+| **Mistral 5 Nano 95B** | 55 GB | 23.7 tok/s | **31.9 tok/s** | **+35 %** |
 | Qwen4 35B A3B, everyday questions | 32 GB | 173 | 179 | about the same, Korean +6 % |
 | Qwen4 35B A3B, structured text | 32 GB | 612 | **1,001** | **+64 %** |
 | Gemma 4 26B A4B, everyday questions | 17 GB | 145 | 141 | about the same |
@@ -34,15 +34,16 @@ same questions, and the same options for both engines (the ones in [step 6](#6-s
 <details>
 <summary>How this was measured, and what it does not show</summary>
 
-- **95B:** ten questions (Korean, English, code) that were not used for tuning, 250 tokens each, in turn with Basalt and with the
-  order swapped: five runs of each engine. Averaged over the runs, Kimberlite was faster on every question,
-  by 2 to 29 %.
-- **It needs free RAM.** The five pairs of runs ranged from 2 to 29 %. In the two pairs where both engines started with the same free
-  RAM it was 17 % both times. In the other three it differed by about 2 GB: once Kimberlite had less (2 %), twice it had more (13 and
-  29 %). The table is the average of all five.
-- **It uses more RAM:** about 5.5 GB stayed free while the 95B model answered, 6.5 GB with Basalt.
-- **Everyday questions:** 18 questions, 400 tokens each. **Structured text:** the `struct` test of `basalt-bench`, once each.
-- Reading a long prompt is as fast as in Basalt.
+- **95B:** ten questions (Korean, English, code), 250 tokens each, two runs of each engine with the order swapped. Averaged over the
+  runs, Dolmen was faster on every question, by 21 to 50 %.
+- **It needs free RAM.** About 28 GB were free when the runs started, except for one run of Basalt that had 26 GB. In the pair that
+  started alike it was 32.0 against 23.4 tokens a second. With 26 GB free, Dolmen reached 30.5 on five of the questions. With less,
+  both engines are slower.
+- **What stays free:** 4.2 to 4.4 GB of RAM while the 95B model answered, 3.6 to 5.1 GB with Basalt.
+- **Wait before the answer:** a question of 370 tokens took 7.4 s to read, 10.5 s with Basalt; one of 930 tokens 8.0 and 10.1 s. A text
+  of 8,800 tokens took 11.5 s, one second longer than in version 1.0.0. One run each.
+- **Qwen4 and Gemma 4** were measured with version 1.0.0. Everyday questions: 18 questions, 400 tokens each. Structured text: the
+  `struct` test of `basalt-bench`, once each.
 - Only this PC and these three models were tested. Results from other cards are welcome in the issues.
 
 </details>
@@ -53,7 +54,7 @@ The gain on the 95B model comes from reading less from the SSD, so it depends on
 
 | RAM | What to expect with the 95B model |
 |---|---|
-| **32 GB** | What Kimberlite is made for: +15 % on the test PC. |
+| **32 GB** | What Dolmen is made for: +35 % on the test PC. |
 | **48 GB** | Fewer experts are left on the SSD, so the gain is smaller. Not measured. |
 | **64 GB or more** | All experts (46 GB) fit in RAM. These changes switch themselves off and it runs like Basalt. Not measured. |
 
@@ -67,13 +68,15 @@ is where the time goes.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pieces-en-dark.svg"><img src="assets/pieces-en-light.svg" alt="Where the experts of the 95B model live: graphics card, RAM and SSD" width="820"></picture></p>
 
-- **Around the Windows file cache.** Windows keeps a copy of everything a program reads, so each expert sat in RAM twice. Kimberlite
+- **Around the Windows file cache.** Windows keeps a copy of everything a program reads, so each expert sat in RAM twice. Dolmen
   reads straight into its own memory, and free RAM no longer drains away while it answers.
-- **One read for each expert.** Windows runs such reads of an open model file one at a time. Many small ones then crawl, so an expert is
-  fetched in a single piece.
+- **Several reads at once.** Windows runs such reads one at a time while a program keeps the model file mapped into its memory. Dolmen
+  only maps it when RAM is too small to do without, so the SSD can work on several experts together.
+- **Short questions read only what they need.** Instead of whole layers, the experts chosen for the question are fetched.
 - **RAM goes where it is needed.** The first layers change their experts far more often than the last ones. They get up to 3.6 times
   the places, from the same amount of RAM.
-- **Room for your other programs.** 2 GB stay reserved, and 2 GB more are left alone when the engine starts.
+- **More of your RAM for the model.** Dolmen leaves about 4.5 GB alone when it starts, Basalt 8.4 GB. The rest holds experts that would
+  otherwise come from the SSD.
 - **Long copies on Qwen4.** When an answer repeats text it has seen, like JSON, tables or an edited file, up to 32 tokens are checked at
   once on a 12 GB card, and one changed word no longer switches the copying off.
 - **Korean drafting for Qwen4.** The drafter only guessed from a list with almost no Korean words. The list now has them.
@@ -82,16 +85,16 @@ None of this touches the model. The weights are the ones in the file.
 
 ## Built from Basalt
 
-Kimberlite starts from Basalt's source, six commits after v0.12.0 ([f3f0a0d](https://github.com/jesdga95/basalt/commit/f3f0a0d9d9c66c4a6e4624ee295224ef11b15c42)).
+Dolmen starts from Basalt's source, six commits after v0.12.0 ([f3f0a0d](https://github.com/jesdga95/basalt/commit/f3f0a0d9d9c66c4a6e4624ee295224ef11b15c42)).
 Basalt itself started from [Strata](https://github.com/Niko1221/Strata).
 
-| Part | From Basalt | Changed in Kimberlite |
+| Part | From Basalt | Changed in Dolmen |
 |---|---|---|
 | **Engine** | The GPU and CPU kernels, all model support, the expert tiers over VRAM, RAM and SSD, the drafting | RAM shares, SSD reads and longer copies, as listed above |
 | **Model files** | The `.basalt` format, the conversion tools, and the ready-made packs on Hugging Face | Nothing |
 | **Server** | The OpenAI and Anthropic APIs, the configuration | Its address opens our page. Basalt's console moved to `/basalt/` |
 | **Web pages** | The console at `/basalt/`, exactly as its author made it: design, functions and mascot | The first page is new and its design is our own |
-| **Documentation** | Everything in `docs/`. Where it says Basalt, it holds for Kimberlite too | The install guide and the console page |
+| **Documentation** | Everything in `docs/`. Where it says Basalt, it holds for Dolmen too | The install guide and the console page |
 | **This README** | The order of the installation steps | The text and pictures |
 
 If you do not need these changes, or use Linux, Arm64 or several cards, use [Basalt](https://github.com/jesdga95/basalt). It is the original,
@@ -111,7 +114,7 @@ You need:
 
 ### 1. Unpack
 
-Download the ZIP from [Releases](https://github.com/KUMAVINI/Kimberlite/releases/latest), extract it, open the folder that holds `bin` and
+Download the ZIP from [Releases](https://github.com/KUMAVINI/Dolmen/releases/latest), extract it, open the folder that holds `bin` and
 `serve`, right-click an empty spot and choose **Open in Terminal**.
 
 ### 2. Python parts
@@ -220,6 +223,6 @@ need a second card or a missing model file did not run. Linux was not tested.
 MIT, like Basalt and Strata: [LICENSE](LICENSE), [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
 Thank you to Jesús Gulfo and the [Basalt contributors](https://github.com/jesdga95/basalt/graphs/contributors), who wrote nearly all of this
-code, and to Niko1221 for [Strata](https://github.com/Niko1221/Strata), where it began. If you like Kimberlite, give them a star too.
+code, and to Niko1221 for [Strata](https://github.com/Niko1221/Strata), where it began. If you like Dolmen, give them a star too.
 
 Models are not included and have their own licences.

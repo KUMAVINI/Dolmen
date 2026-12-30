@@ -119,6 +119,9 @@ public:
     void use(int s);
     /// Keep each layer's staging after its experts run: every chunk of a pass but its last.
     void hold(bool h) { hold_ = h; }
+    /// Whether the next pass is one chunk: it then reads from the pack file only the experts its rows chose, each layer's once
+    /// the router has run. A pass of several chunks uses nearly all of them, so it reads them all, ahead of their layer. Before start().
+    void one_chunk(bool one) { one_chunk_ = one; }
     /// The room back to the tier (its copies refilled); before a window decodes.
     bool end(cudaStream_t st, std::string& err, bool defer_peer = false);
     /// Restore borrowed expert storage and publish the tables after a prompt, image or KV allocation.
@@ -126,8 +129,9 @@ public:
     bool restore_tier(cudaStream_t st, std::string& err, int64_t boundary = -1, bool defer_peer = false);
     bool began() const { return began_; }
     /// True when the prompt chunk owns separate expert output and hidden-plane buffers beside the mixer's projection. A routed read
-    /// has its choices and activations back on the host before its experts run, so none of them run beside the mixer.
-    bool own_scan_bufs() const { return own_scan_bufs_ && inp_alias_ && !routed_; }
+    /// has its choices and activations back on the host before its experts run, so none of them run beside the mixer. Nor do those
+    /// of a pass that waits for its choices to read them from the file.
+    bool own_scan_bufs() const { return own_scan_bufs_ && inp_alias_ && !routed_ && !picks_; }
     /// The device bytes the open buffers and staging hold (0 when not begun): room the prompt already took.
     uint64_t held_bytes() const;
     /// Device-byte shortfall for opening prompt buffers and contiguous staging for `tokens` rows against
@@ -256,14 +260,15 @@ private:
     bool kv_copy_pending_ = false;
     struct Staged {
         int k;
-        const uint8_t* host;      // null: homed on a second card (gpu-mode peer), copied in through bounce_
+        const uint8_t* host;      // null: homed on a second card (gpu-mode peer), copied in through bounce_, or `file` without a mapping
         uint64_t bytes;
         const uint8_t* peer = nullptr;
         int card = -1, bk = -1;   // its second card (ExpertTier::peers) and slot in the bounce
         bool ready = false;       // already staged for the next use of this layer
         bool batch = false;       // `host` is page-locked memory: copied in with the layer's others in one batched call
-        bool file = false;        // only the pack file holds it, `at` this offset (`host` is its mapping): read ahead through file_ring_
+        bool file = false;        // only the pack file holds it, `at` this offset (`host` is its mapping, if any): read ahead through file_ring_
         uint64_t at = 0;
+        int expert = -1;
     };
     // A second card's homes have no RAM place: each crosses to page-locked memory on that card's own link, then to the
     // staging on the main card's, as the RAM tier's do (no peer access between the cards; cudaMemcpyPeer through the
@@ -284,7 +289,10 @@ private:
     void read_files(int l);
     bool copy_files(int l, cudaStream_t st, std::string& err);
     PromptFileRing file_ring_;
+    bool read_chosen(int l, const int32_t* ids, int rows, cudaStream_t st, std::string& err);
     void* file_pin_ = nullptr;                       // the ring's page-locked banks
+    int32_t* file_ids_ = nullptr;                    // page-locked [rows * n_used] a layer's choices, for read_chosen()
+    std::vector<uint8_t> file_want_;                 // [n_expert] whether they name an expert
     std::vector<cudaEvent_t> file_done_;             // [bank] its copies to the staging landed
     bool file_asked_ = false;                        // open_files() ran
     bool file_on_ = false;                           // the open staging has such experts and the ring to read them through
@@ -304,6 +312,7 @@ private:
     int room_rows_ = kPassChunks * kMaxChunk;   // pass_rows()
     uint64_t tier_epoch_ = 0;           // ExpertTier::backing_epoch() when up_ptrs_/dn_ptrs_/ram_ were built
     bool hold_ = false, first_pending_ = false;
+    bool one_chunk_ = false, picks_ = false;   // one_chunk(), and whether the running pass reads only the file's chosen experts
     bool inp_alias_ = false, own_scan_bufs_ = false;
     // the copies in one direction, queued by issue() as one batched call (flush_copies)
     std::vector<void*> batch_dst_;

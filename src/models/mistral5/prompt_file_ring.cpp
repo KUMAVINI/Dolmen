@@ -11,14 +11,17 @@ int PromptFileRing::banks_in(uint64_t room, uint64_t largest) {
     return (int) std::min<uint64_t>(room / bytes(largest, 1), (uint64_t) kBanks);
 }
 
-bool PromptFileRing::open(const std::string& path, int fd, uint64_t end, uint8_t* host, int banks, uint64_t largest, std::string& err) {
+bool PromptFileRing::open(const std::string& path, int fd, uint64_t end, uint8_t* host, int banks, uint64_t largest, std::string& err,
+                          bool mapped) {
     close();
     if (!host || banks < 1 || reinterpret_cast<uintptr_t>(host) % kAlign != 0) {
         err = "no aligned banks for the file reads";
         return false;
     }
     auto reads = std::make_unique<core::FileReads>();
-    if (!reads->open(path, fd, err, platform::FileCache::BypassOnLinux)) return false;
+    // NTFS runs several unbuffered reads at once only while nothing maps the file or reads it through the cache
+    const bool around = platform::kMappedReadsSerial && !mapped;
+    if (!reads->open(path, fd, err, around ? platform::FileCache::Bypass : platform::FileCache::BypassOnLinux, around)) return false;
     states_ = std::make_unique<core::FileReads::ReadState[]>((size_t) banks * kBatch);
     host_ = host, banks_ = banks, stride_ = stride(largest), end_ = end;
     reads_ = std::move(reads);

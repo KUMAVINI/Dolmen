@@ -246,8 +246,9 @@ struct FileCache {
 
 /// The least RAM left to the OS file cache while any expert is read from the file.
 inline constexpr uint64_t kMinFileCacheBytes = 4ull << 30;
-/// The RAM left free beside the reserve where the reads go around it into places of the RAM tier (ExpertTierSpec::visit_reads).
-inline constexpr uint64_t kVisitSpareBytes = 2ull << 30;
+/// The RAM left to the file cache where the reads go around it into places of the RAM tier (ExpertTierSpec::visit_reads): none.
+/// The reserve and what the process allocates after the plan (kPostPlanHostBytes) stay free.
+inline constexpr uint64_t kVisitSpareBytes = 0;
 
 /// The file cache's floor while `file_bytes` of `want_bytes` experts are read from the file: one prompt chunk's reads
 /// and the file-held share of two layers (the one computed and the one read ahead), at least kMinFileCacheBytes; 0

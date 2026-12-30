@@ -37,9 +37,9 @@ public:
     FileReads& operator=(const FileReads&) = delete;
 
     /// `fd` identifies the open pack and supplies reads through the file cache. `path` names it in diagnostics.
-    /// The process also maps the pack, so `Bypass` runs one read at a time on NTFS: it is for a tier whose RAM is sized
+    /// While the process also maps the pack, `Bypass` runs one read at a time on NTFS: it is for a tier whose RAM is sized
     /// to what the machine has left. `whole` makes a blob one read where it is page-aligned in the file and in RAM: the
-    /// fastest way for reads that run one at a time.
+    /// fastest way on NTFS, for reads that run one at a time and for several at once.
     bool open(const std::string& path, int fd, std::string& err,
               platform::FileCache cache = platform::FileCache::BypassOnLinux, bool whole = false);
     bool is_open() const { return thread_.joinable(); }

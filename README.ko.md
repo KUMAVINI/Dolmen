@@ -1,31 +1,32 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kimberlite-banner-dark.svg"><img src="assets/kimberlite-banner-light.svg" alt="Kimberlite: big models up from the deep" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dolmen-banner-dark.svg"><img src="assets/dolmen-banner-light.svg" alt="Dolmen: big models on a small PC" width="100%"></picture></p>
 
 <p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
 
-**12GB 그래픽카드와 RAM 32GB인 Windows PC에서 95B 모델을 초당 약 28토큰으로 돌립니다.**
+**12GB 그래픽카드와 RAM 32GB인 Windows PC에서 95B 모델을 초당 약 30토큰으로 돌립니다.**
 
-**Kimberlite(킴벌라이트)는 [Basalt](https://github.com/jesdga95/basalt)를 개조한 엔진입니다.** Basalt는 Jesús Gulfo와 기여자들이 만들었고, 코드
-대부분이 그분들의 것입니다. Kimberlite는 큰 모델이 Windows에서 RAM과 SSD를 쓰는 방식을 바꿨습니다. 메모리보다 큰 모델을 돌리는 PC를 위한
+**Dolmen(돌멘)은 [Basalt](https://github.com/jesdga95/basalt)를 개조한 엔진입니다.** Basalt는 Jesús Gulfo와 기여자들이 만들었고, 코드
+대부분이 그분들의 것입니다. Dolmen은 큰 모델이 Windows에서 RAM과 SSD를 쓰는 방식을 바꿨습니다. 메모리보다 큰 모델을 돌리는 PC를 위한
 것입니다. 같은 `.basalt` 파일을 추가 압축 없이 그대로 읽습니다.
 
-이름도 Basalt(현무암)를 따라 지었습니다. 킴벌라이트는 땅속 깊은 곳의 다이아몬드를 지표로 끌어올리는 화산암입니다. 이 엔진은 SSD에 있는 큰
-모델의 조각을 끌어올립니다.
+돌멘은 고인돌입니다. 기계가 없던 시절 사람들이 거대한 돌을 굄돌 위에 올린 무덤입니다. 이 엔진은 작은 PC에 큰 모델을 올립니다.
+그래서 그림도 고인돌처럼 지은 엔진입니다. 덮개돌이 엔진 머리이고, 냉각핀이 달린 돌 실린더가 그것을 받칩니다.
+Basalt(현무암)와 Strata(지층)처럼 돌에서 따온 이름입니다. 1.0.0 버전의 이름은 Kimberlite였습니다.
 
 > 비공식 버전입니다. Basalt나 Strata 제작자가 만들거나 보증한 것이 아닙니다. [Basalt에서 온 것과 바꾼 것](#basalt에서-온-것)
 
-<p align="center"><img src="assets/demo.gif" alt="Kimberlite 첫 화면에서 답변하는 95B 모델, 실제 속도로 녹화" width="820"></p>
-<p align="center"><sub>RTX 5070과 RAM 32GB에서 돌린 Mistral 5 Nano 95B. 빨리 감기 없는 실제 속도입니다. 답변 전에 생각하는 37초는 잘라 냈습니다.</sub></p>
+<p align="center"><img src="assets/demo.gif" alt="Dolmen 첫 화면에서 답변하는 95B 모델, 실제 속도로 녹화" width="820"></p>
+<p align="center"><sub>RTX 5070과 RAM 32GB에서 돌린 Mistral 5 Nano 95B. 빨리 감기 없는 실제 속도입니다. 답변 전에 생각하는 87초는 잘라 냈습니다.<br>이 답변은 초당 39.6토큰이 나왔고, 질문 10개의 평균은 31.9토큰입니다.</sub></p>
 
 ## 얼마나 빠른가
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-ko-dark.svg"><img src="assets/speed-ko-light.svg" alt="95B 모델에서 Basalt와 Kimberlite의 속도와 SSD 읽기 양" width="820"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-ko-dark.svg"><img src="assets/speed-ko-light.svg" alt="95B 모델에서 Basalt와 Dolmen의 속도와 SSD 읽기 양" width="820"></picture></p>
 
 모든 숫자는 PC 한 대에서 쟀습니다: RTX 5070 12GB, Core i7-12700F, DDR4-3200 32GB, WD Blue SN570 NVMe SSD, Windows 11.
 같은 모델 파일, 같은 질문이고 옵션도 두 엔진에 똑같이 줬습니다([6단계](#6-켜기)의 옵션).
 
-| 모델 | 크기 | Basalt 0.12 | Kimberlite | |
+| 모델 | 크기 | Basalt 0.12 | Dolmen | |
 |---|---:|---:|---:|---|
-| **Mistral 5 Nano 95B** | 55GB | 초당 24.5토큰 | **초당 28.3토큰** | **+15%** |
+| **Mistral 5 Nano 95B** | 55GB | 초당 23.7토큰 | **초당 31.9토큰** | **+35%** |
 | Qwen4 35B A3B, 일상 질문 | 32GB | 173 | 179 | 거의 같음, 한국어 +6% |
 | Qwen4 35B A3B, 형식이 정해진 글 | 32GB | 612 | **1,001** | **+64%** |
 | Gemma 4 26B A4B, 일상 질문 | 17GB | 145 | 141 | 거의 같음 |
@@ -34,14 +35,15 @@
 <details>
 <summary>어떻게 쟀는지, 그리고 이 표에 없는 것</summary>
 
-- **95B:** 조정할 때 쓰지 않은 질문 10개(한국어, 영어, 코드)로 답변 250토큰씩, Basalt와 번갈아 순서도 바꿔 가며 엔진마다 다섯 번
-  쟀습니다. 질문별로 평균을 내면 모든 질문에서 Kimberlite가 2~29% 빨랐습니다.
-- **RAM이 비어 있어야 합니다.** 다섯 번 비교한 차이는 2~29%였습니다. 남은 RAM이 같은 상태로 시작한 두 번은 모두 17%였습니다. 나머지
-  세 번은 남은 RAM이 2GB쯤 달랐습니다. Kimberlite가 적었던 한 번은 2%, 많았던 두 번은 13%와 29%입니다. 표는 다섯 번을 모두 평균 낸
-  값입니다.
-- **RAM을 더 씁니다.** 95B가 답변하는 동안 남은 RAM은 약 5.5GB였고, Basalt는 6.5GB였습니다.
-- **일상 질문:** 질문 18개, 답변 400토큰씩. **형식이 정해진 글:** `basalt-bench`의 `struct` 시험, 한 번씩.
-- 긴 글을 읽는 속도는 Basalt와 같습니다.
+- **95B:** 질문 10개(한국어, 영어, 코드)로 답변 250토큰씩, 순서를 바꿔 가며 엔진마다 두 번 쟀습니다. 질문별로 평균을 내면 모든
+  질문에서 Dolmen이 21~50% 빨랐습니다.
+- **RAM이 비어 있어야 합니다.** 시작할 때 남은 RAM은 약 28GB였고, Basalt의 한 번만 26GB였습니다. 같은 상태로 시작한 짝에서는 초당
+  32.0토큰과 23.4토큰이었습니다. 26GB가 남았을 때 Dolmen은 질문 5개에서 초당 30.5토큰이었습니다. 그보다 적으면 두 엔진 모두 느려집니다.
+- **답변하는 동안 남은 RAM:** Dolmen 4.2~4.4GB, Basalt 3.6~5.1GB.
+- **답이 나오기까지:** 370토큰 질문을 읽는 데 7.4초, Basalt는 10.5초였습니다. 930토큰은 8.0초와 10.1초입니다. 8,800토큰짜리 긴 글은
+  11.5초로, 1.0.0 버전보다 1초 더 걸립니다. 한 번씩 쟀습니다.
+- **Qwen4와 Gemma 4**는 1.0.0 버전으로 쟀습니다. 일상 질문은 18개에 답변 400토큰씩, 형식이 정해진 글은 `basalt-bench`의 `struct`
+  시험을 한 번씩입니다.
 - 이 PC와 이 세 모델만 시험했습니다. 다른 그래픽카드에서 잰 결과는 이슈로 알려 주세요.
 
 </details>
@@ -52,7 +54,7 @@
 
 | RAM | 95B 모델에서 |
 |---|---|
-| **32GB** | Kimberlite가 노린 환경입니다. 시험한 PC에서 +15%였습니다. |
+| **32GB** | Dolmen이 노린 환경입니다. 시험한 PC에서 +35%였습니다. |
 | **48GB** | SSD에 남는 조각이 적어서 효과도 작아집니다. 재 보지는 않았습니다. |
 | **64GB 이상** | 전문가 전체(46GB)가 RAM에 들어갑니다. 이 기능들은 저절로 꺼지고 Basalt처럼 돌아갑니다. 재 보지는 않았습니다. |
 
@@ -66,11 +68,12 @@ MoE 모델은 작은 조각이 많이 모인 모델입니다. 95B 모델은 29�
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pieces-ko-dark.svg"><img src="assets/pieces-ko-light.svg" alt="95B 모델의 전문가가 있는 곳: 그래픽카드, RAM, SSD" width="820"></picture></p>
 
 - **Windows 파일 캐시를 거치지 않습니다.** Windows는 프로그램이 읽은 것을 따로 한 벌 더 보관해서, 같은 조각이 RAM에 두 번 들어갔습니다.
-  Kimberlite는 자기 메모리로 곧장 읽습니다. 답변하는 동안 남은 RAM이 계속 줄던 문제도 없어졌습니다.
-- **조각 하나를 한 번에 읽습니다.** 이렇게 읽을 때 Windows는 열려 있는 모델 파일의 읽기를 한 번에 하나씩만 처리합니다. 잘게 나누면
-  느려지므로 통째로 읽습니다.
+  Dolmen은 자기 메모리로 곧장 읽습니다. 답변하는 동안 남은 RAM이 계속 줄던 문제도 없어졌습니다.
+- **여러 조각을 동시에 읽습니다.** 프로그램이 모델 파일을 메모리에 연결해 두면 Windows는 이런 읽기를 한 번에 하나씩만 처리합니다.
+  Dolmen은 RAM이 모자랄 때만 연결해서, SSD가 여러 조각을 함께 읽습니다.
+- **짧은 질문은 필요한 조각만 읽습니다.** 층을 통째로 읽지 않고, 질문에 뽑힌 전문가만 가져옵니다.
 - **RAM을 필요한 층에 더 줍니다.** 앞쪽 층은 뒤쪽 층보다 전문가를 훨씬 자주 바꿉니다. 같은 RAM 안에서 자리를 최대 3.6배까지 더 줍니다.
-- **다른 프로그램이 쓸 자리를 남깁니다.** 2GB는 항상 비워 두고, 시작할 때 2GB를 더 남깁니다.
+- **RAM을 모델에 더 많이 씁니다.** 시작할 때 Dolmen은 약 4.5GB를, Basalt는 8.4GB를 비워 둡니다. 그만큼 SSD에서 읽을 조각이 줄어듭니다.
 - **Qwen4에서 반복되는 글을 길게 이어 씁니다.** JSON, 표, 파일 고치기처럼 이미 나온 글을 다시 쓸 때, 12GB 그래픽카드에서도 한 번에 최대
   32토큰을 확인합니다. 단어 하나가 바뀌었다고 이어 쓰기가 꺼지지도 않습니다.
 - **Qwen4가 한국어도 미리 짐작합니다.** 다음 단어를 짐작하는 목록에 한국어가 거의 없어서 채워 넣었습니다.
@@ -79,16 +82,16 @@ MoE 모델은 작은 조각이 많이 모인 모델입니다. 95B 모델은 29�
 
 ## Basalt에서 온 것
 
-Kimberlite는 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](https://github.com/jesdga95/basalt/commit/f3f0a0d9d9c66c4a6e4624ee295224ef11b15c42))로
+Dolmen은 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](https://github.com/jesdga95/basalt/commit/f3f0a0d9d9c66c4a6e4624ee295224ef11b15c42))로
 시작했습니다. Basalt는 [Strata](https://github.com/Niko1221/Strata)에서 시작한 프로젝트입니다.
 
-| 부분 | Basalt에서 온 것 | Kimberlite에서 바꾼 것 |
+| 부분 | Basalt에서 온 것 | Dolmen에서 바꾼 것 |
 |---|---|---|
 | **엔진** | GPU·CPU 계산 코드, 모든 모델 지원, VRAM·RAM·SSD에 전문가를 나눠 두는 구조, 다음 단어 짐작 | RAM 나누기, SSD 읽기, 길게 이어 쓰기(위에 적은 것들) |
 | **모델 파일** | `.basalt` 형식, 변환 도구, Hugging Face에 올라온 모델 파일 | 없음 |
 | **서버** | OpenAI·Anthropic API, 설정 | 주소를 열면 우리 화면이 나옵니다. Basalt 콘솔은 `/basalt/`로 옮겼습니다 |
 | **웹 화면** | `/basalt/`의 콘솔. 디자인, 기능, 캐릭터까지 원작자가 만든 그대로입니다 | 첫 화면은 새로 만들었고 디자인도 우리 것입니다 |
-| **문서** | `docs/` 전체. Basalt라고 적힌 내용은 Kimberlite에도 해당합니다 | 설치 안내와 웹 화면 문서 |
+| **문서** | `docs/` 전체. Basalt라고 적힌 내용은 Dolmen에도 해당합니다 | 설치 안내와 웹 화면 문서 |
 | **이 README** | 설치 단계의 순서 | 글과 그림 |
 
 이 변경이 필요 없거나 Linux, Arm64, 그래픽카드 여러 장을 쓴다면 [Basalt](https://github.com/jesdga95/basalt)를 쓰세요. 그쪽이 원본이고 새 모델도
@@ -108,7 +111,7 @@ Kimberlite는 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](htt
 
 ### 1. 압축 풀기
 
-[Releases](https://github.com/KUMAVINI/Kimberlite/releases/latest)에서 ZIP을 받아 압축을 풉니다. `bin`과 `serve`가 보이는 폴더를 열고,
+[Releases](https://github.com/KUMAVINI/Dolmen/releases/latest)에서 ZIP을 받아 압축을 풉니다. `bin`과 `serve`가 보이는 폴더를 열고,
 빈 곳을 오른쪽 클릭해 **터미널에서 열기**를 누릅니다.
 
 ### 2. 파이썬 준비

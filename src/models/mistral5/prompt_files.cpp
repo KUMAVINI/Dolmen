@@ -88,12 +88,19 @@ void PromptPath::open_files() {
             why = std::string("no events for their copies: ") + cudaGetErrorString(e);
         }
     }
+    if (ok && cudaHostAlloc((void**) &file_ids_, (size_t) kMaxChunk * g.n_used * sizeof(int32_t), cudaHostAllocDefault) != cudaSuccess) {
+        (void) cudaGetLastError();
+        file_ids_ = nullptr;
+        ok = false;
+        why = "no room for their choices";
+    }
     // past what the driver backs a card stops answering: it gets the room back then
     ok = ok && core::devices_allocate({-1}, why);
     if (ok) {
         uint8_t* host = static_cast<uint8_t*>(file_pin_);
         if (const uint64_t in = reinterpret_cast<uintptr_t>(host) % PromptFileRing::kAlign) host += PromptFileRing::kAlign - in;
-        ok = file_ring_.open(experts.path, m_.fd(), experts.offset + experts.bytes, host, banks, largest, why);
+        ok = file_ring_.open(experts.path, m_.fd(), experts.offset + experts.bytes, host, banks, largest, why,
+                             tier->file_mapped());
     }
     if (!ok) {
         close_files();
@@ -117,6 +124,8 @@ void PromptPath::close_files() {
     file_done_.clear();
     if (file_pin_) cudaFreeHost(file_pin_);
     file_pin_ = nullptr;
+    if (file_ids_) cudaFreeHost(file_ids_);
+    file_ids_ = nullptr;
 }
 
 // The reads of layer `l` on their way, as far as banks are free. A pass begins with layer 0; a copy that begin() staged from a displaced one
@@ -140,6 +149,31 @@ bool PromptPath::copy_files(int l, cudaStream_t st, std::string& err) {
     FileCopies copies(*this, l);
     if (file_ring_.take(l, copies, err)) return true;
     err = "mistral5 prompt: " + err;
+    return false;
+}
+
+// The file's experts that the rows chose, into the layer's half of the staging. The others' slots keep what they hold: no pair reads them.
+bool PromptPath::read_chosen(int l, const int32_t* ids, int rows, cudaStream_t st, std::string& err) {
+    const Geometry& g = m_.geo();
+    const size_t n = (size_t) rows * (size_t) g.n_used;
+    if (cudaMemcpyAsync(file_ids_, ids, n * sizeof(int32_t), cudaMemcpyDeviceToHost, st) != cudaSuccess ||
+        cudaStreamSynchronize(st) != cudaSuccess) {
+        (void) cudaGetLastError();
+        err = "mistral5 prompt: a layer's choices did not come back";
+        return false;
+    }
+    file_want_.assign((size_t) g.n_expert, 0);
+    for (size_t i = 0; i < n; ++i)
+        if (const int e = file_ids_[i]; e >= 0 && e < g.n_expert) file_want_[(size_t) e] = 1;
+    file_ring_.begin_pass();
+    for (Staged& x : ram_[(size_t) l]) {
+        if (!x.file) continue;
+        if (x.ready) x.ready = false;   // begin() staged it from its displaced copy
+        else if (file_want_[(size_t) x.expert]) file_ring_.add(l, {x.at, x.bytes, x.k});
+    }
+    if (!copy_files(l, st, err)) return false;
+    if (cudaEventRecord(copied_[l % banks_], copy_) == cudaSuccess) return true;
+    err = "mistral5 prompt: a layer's experts of the pack file did not reach the card";
     return false;
 }
 

@@ -602,14 +602,7 @@ bool ExpertTier::finish_open(OpenProbe& p, core::policy::Homes homes, int ram_sl
         free_events_.push_back((int) i);
     }
 
-    // the CPU side: the file view, the per-layer formats, the pool
-    if (homes_.file > 0) {
-        auto mf = s_.fd >= 0 ? platform::MappedFile::open_ro_fd(s_.fd, s_.path, &err)
-                             : platform::MappedFile::open_ro(s_.path, &err);
-        if (!mf) return false;
-        file_ = std::move(*mf);
-        platform::ram_guard_reclaim_view(file_.data(), file_.size());
-    }
+    // the CPU side: the per-layer formats, the pool (the file view follows once it is known who reads the file)
     auto uniform_scales = [&](int gu, int down) {
         if ((gu == GGML_TYPE_NVFP4) == (down == GGML_TYPE_NVFP4)) return true;
         err = "expert tier: prefill requires NVFP4 on all three projections or none";
@@ -686,13 +679,14 @@ bool ExpertTier::finish_open(OpenProbe& p, core::policy::Homes homes, int ram_sl
         if (whole) cache = platform::FileCache::Bypass;
         if (!reads_.open(s_.path, s_.fd, err, cache, whole)) return false;
         if (whole)
-            basalt::log::info(s_.area.c_str(), "experts read %s", reads_.unbuffered() ? "around the file cache, each in one piece" : "through the file cache");
+            basalt::log::info(s_.area.c_str(), "experts read %s", reads_.unbuffered() ? "around the file cache, several at a time" : "through the file cache");
         if (!direct_vram_ssd_) uses_.assign((size_t) n_layers_ * n_expert_, 0);
         if (visit_reads_) {
             visited_.assign((size_t) n_layers_ * n_expert_, 0);
             from_file_.assign((size_t) n_layers_ * n_expert_, 0);
         }
     }
+    if (homes_.file > 0 && !visit_reads_ && !map_file(err)) return false;   // (a visit maps it when RAM lacks a place)
     if (s_.admit_uses > 0) uses_.assign((size_t) n_layers_ * n_expert_, 0);
     if (!s_.shared_pool) {
         uint64_t resident_bytes = 0;

@@ -1,6 +1,6 @@
 "use strict";
-/* Kimberlite's first page: a conversation beside the ground its model comes up from.
-   What the ground shows is read from api/state/stream; an answer is streamed from v1/chat/completions. */
+/* Dolmen's first page: a conversation inside the engine that answers it.
+   What the stones show is read from api/state/stream; an answer is streamed from v1/chat/completions. */
 const $ = id => document.getElementById(id), root = document.documentElement;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const isNum = v => typeof v === "number" && Number.isFinite(v), put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
@@ -64,29 +64,25 @@ function places() {
   if (isNum(e.gpu_weight_bytes)) return { unit: "bytes", all: 0, gpu: e.gpu_weight_bytes, ram: e.host_weight_bytes || 0, ssd: spill ? spill.bytes : 0 };
   return null;
 }
-function beds() {
+function engine() {
   const p = loadingNow() ? null : places(), hw = (S && S.hardware) || {}, card = (hw.gpus || [])[0] || {}, row = ((S && S.requests) || []).reduce((a, b) => !a || b.time > a.time ? b : a, null);
-  const sum = p ? p.gpu + p.ram + p.ssd : 0; let moved = false;
+  const sum = p ? p.gpu + p.ram + p.ssd : 0;
   for (const id of ["gpu", "ram", "ssd"]) {
-    const bed = $(id), there = !p || p[id] > 0, deep = p ? Math.max(.12, p[id] / sum) : id === "ssd" ? .6 : .2;
-    if (bed.hidden === there) { bed.hidden = !there; moved = true; }
-    if (Math.abs((+bed.style.getPropertyValue("--deep") || 0) - deep) > .01) { bed.style.setProperty("--deep", deep.toFixed(3)); moved = true; }
-    put(bed.querySelector("h2"), t(id));
-    put(bed.querySelector(".holds"), !p ? "" : p.unit === "bytes" ? t("holdsGb", { n: gb(p[id]) }) : id === "ssd" ? t("rest", { n: whole(p.ssd) }) : t(p[id] >= p.all ? "holdsAll" : "holds", { n: whole(p[id]) }));
+    const stone = $(id); stone.hidden = !!p && !p[id]; put(stone.querySelector("h2"), t(id));
+    put(stone.querySelector(".holds"), !p ? "" : p.unit === "bytes" ? t("holdsGb", { n: gb(p[id]) }) : id === "ssd" ? t("rest", { n: whole(p.ssd) }) : t(p[id] >= p.all ? "holdsAll" : "holds", { n: whole(p[id]) }));
   }
   const hit = p && p.unit === "parts" && row && isNum(row.hit_rate) ? { gpu: row.hit_rate, ssd: p.ssd ? row.ssd_share || 0 : 0 } : null;
   if (hit) hit.ram = Math.max(0, 1 - hit.gpu - hit.ssd);
   const now = { gpu: card.mem_total ? t("used", { a: gb(card.mem_used), b: gb(card.mem_total) }) : "", ram: hw.ram_total ? t("used", { a: gb(hw.ram_used), b: gb(hw.ram_total) }) : "", ssd: hw.disk_read_mb >= 50 ? t("readsNow", { n: (hw.disk_read_mb / 1000).toFixed(1) }) : "" };
   for (const id of ["gpu", "ram", "ssd"]) put($(id).querySelector(".now"), [hit ? t("share", { n: Math.round(hit[id] * 100) }) : "", now[id]].filter(Boolean).join("\n"));
-  if (moved) Ground.paint();
-  // stones rise as the parts do: the card's share is counted by the engine, the SSD's is what it reads now
-  const slot = link === "live" && ((S && S.slots) || []).find(s => s.is_processing), rest = { gpu: 0, ram: 0, ssd: 0 };
-  if (loadingNow()) return Ground.flow({ ...rest, ssd: 1 });
-  if (!slot || !p) return Ground.flow(rest);
-  if (p.unit === "bytes") return Ground.flow({ gpu: p.gpu / sum, ram: p.ram / sum, ssd: p.ssd / sum });
-  const h = slot.hit; if (!h || !isNum(h.vram)) return Ground.flow({ ...rest, gpu: 1 });
+  // the pistons run as the parts are taken: the card's share is counted by the engine, the SSD's is what it reads now
+  const slot = link === "live" && ((S && S.slots) || []).find(s => s.is_processing), rest = { gpu: 0, ram: 0, ssd: 0 }, speed = (slot && slot.tok_s) || 0;
+  if (loadingNow()) return Engine.run({ ...rest, ssd: 1 }, 0);
+  if (!slot || !p) return Engine.run(rest, 0);
+  if (p.unit === "bytes") return Engine.run({ gpu: p.gpu / sum, ram: p.ram / sum, ssd: p.ssd / sum }, speed);
+  const h = slot.hit; if (!h || !isNum(h.vram)) return Engine.run({ ...rest, gpu: 1 }, speed);
   const ssd = p.ssd && h.lookups_s ? Math.min(1 - h.vram, (hw.disk_read_mb || 0) * 1e6 / p.each / h.lookups_s) : 0;
-  Ground.flow({ gpu: h.vram, ram: Math.max(0, 1 - h.vram - ssd), ssd });
+  Engine.run({ gpu: h.vram, ram: Math.max(0, 1 - h.vram - ssd), ssd }, speed);
 }
 function stateLine() {
   const m = chosen(), name = m ? m.id : "", load = S && S.live && S.live.load, slot = ((S && S.slots) || []).find(s => s.is_processing);
@@ -96,7 +92,7 @@ function stateLine() {
   return name + "\n" + (slot && slot.tok_s > 0 ? t("speed", { n: slot.tok_s.toFixed(1) }) : slot ? t("reading") : t("ready"));
 }
 function show() {
-  put($("state"), stateLine()); beds();
+  put($("state"), stateLine()); engine();
   const list = models(), pick = $("model"), ids = list.map(m => m.id).join("\n");
   pick.hidden = list.length < 2;
   if (pick.dataset.ids !== ids) { const was = chosen(); pick.dataset.ids = ids; pick.replaceChildren(...list.map(m => new Option(m.id, m.id))); if (was) pick.value = was.id; }
@@ -148,9 +144,9 @@ function markdown(text) {
 }
 
 /* ---- the conversation: kept for this tab only ---- */
-let talk = []; try { talk = JSON.parse(sessionStorage.getItem("kimberlite.talk")) || []; } catch (_) { /* a new one */ }
-const save = () => { try { sessionStorage.setItem("kimberlite.talk", JSON.stringify(talk, (k, v) => k === "view" ? undefined : v)); } catch (_) { /* too long, or a private window */ } };
-const scroller = () => matchMedia("(max-width: 800px)").matches ? document.scrollingElement : $("talk");
+let talk = []; try { talk = JSON.parse(sessionStorage.getItem("dolmen.talk")) || []; } catch (_) { /* a new one */ }
+const save = () => { try { sessionStorage.setItem("dolmen.talk", JSON.stringify(talk, (k, v) => k === "view" ? undefined : v)); } catch (_) { /* too long, or a private window */ } };
+const scroller = () => matchMedia("(max-width: 860px)").matches ? document.scrollingElement : $("talk");
 function draw(turn) {
   const a = turn.view || (turn.view = el("article")), s = scroller(), low = s.scrollHeight - s.scrollTop - s.clientHeight < 90;
   if (!a.firstChild) { a.append(el("h3", "", turn.ask), el("details"), el("div", "answer"), el("p", "foot")); a.children[1].append(el("summary"), el("div")); }
@@ -217,7 +213,7 @@ $("model").onchange = () => { Keep.set("model", $("model").value); show(); };
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("addr").textContent); } catch (_) { getSelection().selectAllChildren($("addr")); return; } put($("copy"), t("copied")); clearTimeout(copied); copied = setTimeout(() => put($("copy"), t("copy")), 1600); };
 $("lang").onclick = () => { LANG = LANG === "ko" ? "en" : "ko"; Keep.set("lang", LANG); words(); };
 const night = matchMedia("(prefers-color-scheme: dark)"), dark = () => (Keep.get("light") || (night.matches ? "dark" : "light")) === "dark";
-const light = () => { root.dataset.light = dark() ? "dark" : "light"; put($("light"), t(dark() ? "light" : "dark")); Ground.paint(); };
+const light = () => { root.dataset.light = dark() ? "dark" : "light"; put($("light"), t(dark() ? "light" : "dark")); };
 $("light").onclick = () => { Keep.set("light", dark() ? "light" : "dark"); light(); }; night.onchange = light;
 
 function words() {

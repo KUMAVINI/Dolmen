@@ -262,8 +262,16 @@ public:
     bool retain_staged(int layer, int e, const uint8_t* staged, const std::vector<int32_t>& offsets, cudaStream_t stream);
     /// The expert at a position in this layer's startup profile, for read-ahead only.
     int ranked(int layer, int r) const;
-    /// RAM bytes, else the mapped file, or null for a card-only expert without a file mapping.
+    /// RAM bytes, else the mapped file, or null for a card-only expert without a file mapping and, while the file is not
+    /// mapped (file_mapped()), for one that only the file holds.
     const uint8_t* host_blob(int layer, int e) const;
+    /// Whether only the file holds the expert: no card has a home of it, nor has the RAM tier.
+    bool file_only(int layer, int e) const { return homes_.file > 0 && !pinned(layer, e) && (peers_.empty() || !peer_blob(layer, e)); }
+    /// Maps the experts of the file. With visit_reads() the tier does without until a visit finds no place in RAM for all its
+    /// experts: NTFS runs the reads around the file cache one at a time while a file is mapped. Nothing happens when it is
+    /// mapped already. Any thread may read host_blob() meanwhile.
+    bool map_file(std::string& err);
+    bool file_mapped() const { return file_at_.load(std::memory_order_acquire) != nullptr; }
     /// The RAM bytes of (layer, e) only when the tier has confirmed CUDA pinning for that layer, else null.
     const uint8_t* pinned_blob(int layer, int e) const;
     /// The expert's bytes in the RAM tier, page-locked or not; null when it is not there (the mapped file's are not).
@@ -742,7 +750,8 @@ private:
     std::vector<std::vector<int32_t>> free_places_;   ///< [layer] RAM places free for a home leaving a card
     std::vector<uint64_t> last_miss_;       ///< [layer * n_expert + e] token + 1 of the last miss
     uint64_t token_ = 0;
-    platform::MappedFile file_;             ///< the experts section
+    platform::MappedFile file_;             ///< the experts section, empty where visits read it (map_file)
+    std::atomic<const uint8_t*> file_at_{nullptr};   ///< its first byte once mapped
     core::FileReads reads_;                       ///< open when the file holds experts and the RAM tier caches them
     std::vector<core::FileReads::Blob> blobs_;    ///< the reads of the last lookup or visit
     FileReads::ReadState read_states_[kMaxK] = {};

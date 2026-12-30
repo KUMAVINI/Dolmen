@@ -14,7 +14,7 @@ The release contains a compiled engine. You can skip the compiler and CMake step
 
 ## 2. Extract the engine
 
-Open [Releases](https://github.com/KUMAVINI/Kimberlite/releases/latest) and expand **Assets**. Choose the archive
+Open [Releases](https://github.com/KUMAVINI/Dolmen/releases/latest) and expand **Assets**. Choose the archive
 whose name contains `windows-x64` or `linux-x64` for your system. Skip the source code downloads.
 Use **Extract All** on Windows or your archive manager on Linux. Open a terminal in the extracted folder
 where you see `bin`, `serve`, `pyproject.toml` and `uv.lock` together (v0.8.0 onward).

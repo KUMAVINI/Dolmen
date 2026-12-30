@@ -18,7 +18,7 @@ WEB = ROOT / "serve" / "web"
 GZIP_EXTS = (".js", ".css", ".svg", ".html")
 HASH_CHARS = 10
 REF = re.compile(rb'"web/([^"?#/\\]+)"')
-FIRST = ROOT / "serve" / "page"                  # Kimberlite's own first page; WEB is Basalt's console, served under /basalt/
+FIRST = ROOT / "serve" / "page"                  # Dolmen's own first page; WEB is Basalt's console, served under /basalt/
 FIRST_REF = re.compile(rb'"page/([^"?#/\\]+)"')
 PAGES_KEPT = 8                                  # built pages held at once (one per api_script the server runs with)
 
@@ -64,7 +64,7 @@ def load(path: Path) -> Asset | None:
 
 
 def first_page(api_script: bytes = b"") -> Asset | None:
-    """Kimberlite's first page, built as `page` builds the console."""
+    """Dolmen's first page, built as `page` builds the console."""
     return page(api_script, FIRST, FIRST_REF, b"page")
 
 

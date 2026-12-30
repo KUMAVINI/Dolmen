@@ -1,7 +1,8 @@
 # The web console
 
-The server's address opens Kimberlite's own page: a conversation, beside a cut through the ground that shows how many of the model's
-parts the graphics card, the RAM and the SSD hold, and where the ones used came from. Basalt's console, unaltered, is at `/basalt/`,
+The server's address opens Dolmen's own page: a conversation inside an engine built like a dolmen. A dial shows the tokens a second.
+The stones show how many of the model's parts the graphics card, the RAM and the SSD hold, and their pistons run as fast as parts are
+taken from each. Basalt's console, unaltered, is at `/basalt/`,
 one click away at the bottom of that page. Everything below is about Basalt's console.
 
 The live numbers and the tabs are on [the stats page](running.md#the-stats-page);

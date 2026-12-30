@@ -24,6 +24,18 @@ uint64_t ExpertTier::place_cap(int layer, int place) const {
     return off[(size_t) place + 1] - off[(size_t) place];
 }
 
+bool ExpertTier::map_file(std::string& err) {
+    if (file_mapped()) return true;
+    auto mf = s_.fd >= 0 ? platform::MappedFile::open_ro_fd(s_.fd, s_.path, &err)
+                         : platform::MappedFile::open_ro(s_.path, &err);
+    if (!mf) return false;
+    file_ = std::move(*mf);
+    platform::ram_guard_reclaim_view(file_.data(), file_.size());
+    file_at_.store(file_.data(), std::memory_order_release);
+    if (visit_reads_) basalt::log::info(s_.area.c_str(), "the pack is mapped: RAM has no place for every expert a window needs");
+    return true;
+}
+
 const uint8_t* ExpertTier::host_blob(int layer, int e) const {
     if (pinned(layer, e) || homes_.file > 0) return blob_of(layer, e);
     return nullptr;
