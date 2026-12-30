@@ -22,7 +22,7 @@ Basalt(현무암)와 Strata(지층)처럼 돌에서 따온 이름입니다. 1.0.
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-ko-dark.svg"><img src="assets/speed-ko-light.svg" alt="95B 모델에서 Basalt와 Dolmen의 속도와 SSD 읽기 양" width="820"></picture></p>
 
 모든 숫자는 PC 한 대에서 쟀습니다: RTX 5070 12GB, Core i7-12700F, DDR4-3200 32GB, WD Blue SN570 NVMe SSD, Windows 11.
-같은 모델 파일, 같은 질문이고 옵션도 두 엔진에 똑같이 줬습니다([6단계](#6-켜기)의 옵션).
+같은 모델 파일, 같은 질문이고 옵션도 두 엔진에 똑같이 줬습니다([아래에 적은](#직접-설치하기) 옵션).
 
 | 모델 | 크기 | Basalt 0.12 | Dolmen | |
 |---|---:|---:|---:|---|
@@ -92,7 +92,8 @@ Dolmen은 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](https:/
 | **서버** | OpenAI·Anthropic API, 설정 | 주소를 열면 우리 화면이 나옵니다. Basalt 콘솔은 `/basalt/`로 옮겼습니다 |
 | **웹 화면** | `/basalt/`의 콘솔. 디자인, 기능, 캐릭터까지 원작자가 만든 그대로입니다 | 첫 화면은 새로 만들었고 디자인도 우리 것입니다 |
 | **문서** | `docs/` 전체. Basalt라고 적힌 내용은 Dolmen에도 해당합니다 | 설치 안내와 웹 화면 문서 |
-| **이 README** | 설치 단계의 순서 | 글과 그림 |
+| **설치** | 직접 설치하는 단계 | `Install.cmd`와 `Start.cmd`가 대신 합니다 |
+| **이 README** | 직접 설치하는 단계의 순서 | 글과 그림 |
 
 이 변경이 필요 없거나 Linux, Arm64, 그래픽카드 여러 장을 쓴다면 [Basalt](https://github.com/jesdga95/basalt)를 쓰세요. 그쪽이 원본이고 새 모델도
 먼저 들어옵니다. Basalt 콘솔의 하트는 이 프로젝트가 아니라 Basalt 제작자의 후원 페이지로 연결됩니다.
@@ -111,10 +112,38 @@ Dolmen은 Basalt v0.12.0에서 커밋 6개가 더해진 소스([f3f0a0d](https:/
 
 ### 1. 압축 풀기
 
-[Releases](https://github.com/KUMAVINI/Dolmen/releases/latest)에서 ZIP을 받아 압축을 풉니다. `bin`과 `serve`가 보이는 폴더를 열고,
-빈 곳을 오른쪽 클릭해 **터미널에서 열기**를 누릅니다.
+[Releases](https://github.com/KUMAVINI/Dolmen/releases/latest)에서 ZIP을 받아 오른쪽 클릭하고 **압축 풀기**를 누릅니다.
 
-### 2. 파이썬 준비
+### 2. `Install.cmd` 더블클릭
+
+모델만 고르세요. 나머지는 알아서 받고 확인한 뒤 브라우저에 대화 화면을 띄웁니다.
+
+| 모델 | 받는 크기 | 이런 때 |
+|---|---:|---|
+| Mistral 5 Nano 95B | 55GB | 이 정도 PC에서 돌릴 수 있는 가장 큰 모델 |
+| Qwen4 35B A3B | 32GB | 빠르게 매일 쓰기 |
+| Gemma 4 26B A4B | 17GB | 작고 빨리 켜짐 |
+
+- **받는 것:** 파이썬과 패키지(60MB), NVIDIA cuBLAS(400MB), 고른 모델. 모두 이 폴더 안에만 저장합니다.
+- **중간에 끊기면** `Install.cmd`를 다시 실행하세요. 이어서 받습니다. 다른 모델을 더 받을 때도 다시 실행하면 됩니다.
+- **`.basalt` 파일이 이미 있으면** 4번을 고르고 파일을 `models` 폴더에 넣으세요.
+- 인터넷에서 받은 서명 없는 파일이라 Windows가 경고할 수 있습니다. 메모장으로 열면 무엇을 하는지 그대로 볼 수 있습니다.
+
+### 3. 다음부터는 `Start.cmd`
+
+모델을 읽고 브라우저를 열어 줍니다. 끌 때는 그 창에서 Ctrl+C를 누릅니다. Dolmen을 지우려면 폴더를 지우면 됩니다. 작은 로그 파일만 `%USERPROFILE%\.cache\basalt`에 남습니다.
+
+대화 화면 아래 링크를 누르면 모든 정보와 설정이 있는 Basalt 콘솔이 열립니다.
+
+**다른 프로그램에서 쓰기:** `http://127.0.0.1:8080/v1`에서 OpenAI API를, 그리고 Anthropic API도 지원합니다. 실행 파일 이름은 `basalt.exe`
+그대로라서 Basalt용으로 만든 도구에서도 쓸 수 있습니다. 나머지는 [문서](docs/running.md)(영어)에 있습니다.
+
+### 직접 설치하기
+
+<details>
+<summary>설치 파일 없이 하는 방법과 모델별 옵션</summary>
+
+**1. 파이썬 준비.** `bin`과 `serve`가 보이는 폴더에서 터미널을 엽니다.
 
 [uv](https://docs.astral.sh/uv/getting-started/installation/)가 이 폴더 안에서만 쓰는 파이썬을 만들어 줍니다.
 
@@ -128,9 +157,7 @@ winget install --id=astral-sh.uv -e
 uv sync
 ```
 
-### 3. cuBLAS 넣기
-
-NVIDIA 라이브러리라 ZIP에 넣지 않았습니다. CUDA 13 툴킷이 설치돼 있으면 건너뛰세요. 약 400MB를 받습니다.
+**2. cuBLAS 넣기.** NVIDIA 라이브러리라 ZIP에 넣지 않았습니다. CUDA 13 툴킷이 설치돼 있으면 건너뛰세요. 약 400MB를 받습니다.
 
 ```powershell
 curl.exe -L -o cublas.zip https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.0.2.14-archive.zip
@@ -138,7 +165,7 @@ Expand-Archive cublas.zip cublas
 Copy-Item cublas\*\bin\x64\cublas*_13.dll bin
 ```
 
-### 4. 확인하기
+**3. 확인하기**
 
 ```powershell
 .\bin\basalt.exe doctor
@@ -146,13 +173,7 @@ Copy-Item cublas\*\bin\x64\cublas*_13.dll bin
 
 마지막 줄에 `no problems found`가 나오면 됩니다. FFmpeg 경고는 영상을 읽을 때만 필요한 것이라 무시해도 됩니다.
 
-### 5. 모델 받기
-
-| 모델 | 받는 크기 | 이런 때 |
-|---|---:|---|
-| Mistral 5 Nano 95B | 55GB | 이 정도 PC에서 돌릴 수 있는 가장 큰 모델 |
-| Qwen4 35B A3B | 32GB | 빠르게 매일 쓰기 |
-| Gemma 4 26B A4B | 17GB | 작고 빨리 켜짐 |
+**4. 모델 받기**
 
 ```powershell
 # Mistral 5 Nano 95B
@@ -165,7 +186,7 @@ uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4
 uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B-A4B-it-NVFP4-F8.basalt --local-dir models
 ```
 
-### 6. 켜기
+**5. 켜기**
 
 ```powershell
 # Mistral 5 Nano 95B
@@ -178,10 +199,9 @@ uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B
 .\bin\basalt.exe serve --model models\Gemma-4-26B-A4B-it-NVFP4-F8.basalt --gpu 0 --max-context 32768 --kv fp8 --spec 16
 ```
 
-브라우저에서 <http://127.0.0.1:8080>을 열고 대화하면 됩니다. 화면 아래 링크를 누르면 모든 정보와 설정이 있는 Basalt 콘솔이 열립니다. 끌 때는 터미널에서 Ctrl+C를 누릅니다. 다음부터는 이 단계만 하면 됩니다.
+그런 다음 <http://127.0.0.1:8080>을 엽니다.
 
-**다른 프로그램에서 쓰기:** `http://127.0.0.1:8080/v1`에서 OpenAI API를, 그리고 Anthropic API도 지원합니다. 실행 파일 이름은 `basalt.exe`
-그대로라서 Basalt용으로 만든 도구에서도 쓸 수 있습니다. 나머지는 [문서](docs/running.md)(영어)에 있습니다.
+</details>
 
 ## 95B 모델을 잘 쓰는 법
 
@@ -193,10 +213,10 @@ uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B
 
 | 이런 메시지가 나오면 | 이렇게 하세요 |
 |---|---|
-| `cuBLAS`가 없다고 나옴 | 3단계를 다시 하세요. `bin`에 `cublas64_13.dll`과 `cublasLt64_13.dll`이 둘 다 있어야 합니다. |
+| `cuBLAS`가 없다고 나옴 | `Install.cmd`를 다시 실행하세요. `bin`에 `cublas64_13.dll`과 `cublasLt64_13.dll`이 둘 다 있어야 합니다. |
 | `RAM low ... request stopped` | 다른 프로그램이 RAM을 가져갔습니다. 그 프로그램을 닫거나, 켜 둔 채로 엔진을 다시 시작하세요. |
-| 파이썬 환경이 없다고 나옴 | `pyproject.toml`이 있는 폴더에서 `uv sync`를 실행하세요. |
-| 8080 포트를 이미 쓰고 있음 | `--port 8081`을 붙이고 그 주소로 여세요. |
+| 파이썬 환경이 없다고 나옴 | `Install.cmd`를 다시 실행하세요. 폴더를 옮긴 뒤에도 이렇게 하면 됩니다. |
+| 8080 포트를 이미 쓰고 있음 | `Start.cmd`는 비어 있는 다음 포트를 씁니다. 직접 켤 때는 `--port 8081`을 붙이세요. |
 | 그래픽카드 메모리 부족 | 그래픽카드를 쓰는 다른 프로그램을 닫거나 `--max-context`를 줄이세요. |
 
 ## 읽을 수 있는 파일

@@ -8,3 +8,6 @@ data/flags.toml text eol=lf
 # shell scripts are read by bash and the allowlists are read line by line, so they stay LF on every checkout
 *.sh text eol=lf
 tools/*.allow text eol=lf
+# Windows runs these itself and wants its own line ends
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

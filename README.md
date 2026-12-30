@@ -21,7 +21,7 @@ models on small PCs. That is why the pictures show an engine built like one: a c
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/speed-en-dark.svg"><img src="assets/speed-en-light.svg" alt="Speed and SSD reads of Basalt and Dolmen on the 95B model" width="820"></picture></p>
 
 One PC for every number: RTX 5070 12 GB, Core i7-12700F, 32 GB DDR4-3200, WD Blue SN570 NVMe SSD, Windows 11. Same model file,
-same questions, and the same options for both engines (the ones in [step 6](#6-start)).
+same questions, and the same options for both engines (the ones [listed below](#by-hand)).
 
 | Model | Size | Basalt 0.12 | Dolmen | |
 |---|---:|---:|---:|---|
@@ -95,7 +95,8 @@ Basalt itself started from [Strata](https://github.com/Niko1221/Strata).
 | **Server** | The OpenAI and Anthropic APIs, the configuration | Its address opens our page. Basalt's console moved to `/basalt/` |
 | **Web pages** | The console at `/basalt/`, exactly as its author made it: design, functions and mascot | The first page is new and its design is our own |
 | **Documentation** | Everything in `docs/`. Where it says Basalt, it holds for Dolmen too | The install guide and the console page |
-| **This README** | The order of the installation steps | The text and pictures |
+| **Installation** | The steps by hand | `Install.cmd` and `Start.cmd` do them for you |
+| **This README** | The order of the steps by hand | The text and pictures |
 
 If you do not need these changes, or use Linux, Arm64 or several cards, use [Basalt](https://github.com/jesdga95/basalt). It is the original,
 and new models arrive there first. The heart in Basalt's console leads to the support page of Basalt's author, not to this project.
@@ -114,10 +115,38 @@ You need:
 
 ### 1. Unpack
 
-Download the ZIP from [Releases](https://github.com/KUMAVINI/Dolmen/releases/latest), extract it, open the folder that holds `bin` and
-`serve`, right-click an empty spot and choose **Open in Terminal**.
+Download the ZIP from [Releases](https://github.com/KUMAVINI/Dolmen/releases/latest), right-click it and choose **Extract All**.
 
-### 2. Python parts
+### 2. Double-click `Install.cmd`
+
+Pick a model. The installer gets everything else, checks it and opens the chat in your browser.
+
+| Model | Download | Good for |
+|---|---:|---|
+| Mistral 5 Nano 95B | 55 GB | the largest one for this kind of PC |
+| Qwen4 35B A3B | 32 GB | fast everyday use |
+| Gemma 4 26B A4B | 17 GB | small and quick to load |
+
+- **It downloads** Python with its packages (60 MB), NVIDIA's cuBLAS (400 MB) and the model. All of it stays in this folder.
+- **Interrupted?** Run `Install.cmd` again, and the download goes on where it stopped. Run it again to add another model, too.
+- **Already have a `.basalt` file?** Choose 4 and put the file into the `models` folder.
+- Windows may warn you, because the file comes from the internet and is not signed. It is plain text: Notepad shows what it does.
+
+### 3. Next time: `Start.cmd`
+
+It loads the model and opens the browser. Ctrl+C in its window stops the engine. To remove Dolmen, delete the folder. Only small log files stay in `%USERPROFILE%\.cache\basalt`.
+
+The link at the bottom of the chat page opens Basalt's console, with every detail and setting.
+
+**Use it from other programs:** it speaks the OpenAI API at `http://127.0.0.1:8080/v1` and the Anthropic API. The program is still called
+`basalt.exe`, so tools made for Basalt work with it. Everything else is in the [documentation](docs/running.md).
+
+### By hand
+
+<details>
+<summary>The same steps without the installer, and the options for each model</summary>
+
+**1. Python parts.** Open a terminal in the folder that holds `bin` and `serve`.
 
 [uv](https://docs.astral.sh/uv/getting-started/installation/) sets up a private Python inside the folder.
 
@@ -131,9 +160,7 @@ Close the terminal, open it again in the same folder, then:
 uv sync
 ```
 
-### 3. cuBLAS
-
-This NVIDIA library is not in the ZIP. Skip this step if the CUDA 13 toolkit is installed. The download is about 400 MB:
+**2. cuBLAS.** This NVIDIA library is not in the ZIP. Skip this step if the CUDA 13 toolkit is installed. The download is about 400 MB:
 
 ```powershell
 curl.exe -L -o cublas.zip https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.0.2.14-archive.zip
@@ -141,7 +168,7 @@ Expand-Archive cublas.zip cublas
 Copy-Item cublas\*\bin\x64\cublas*_13.dll bin
 ```
 
-### 4. Check
+**3. Check**
 
 ```powershell
 .\bin\basalt.exe doctor
@@ -149,13 +176,7 @@ Copy-Item cublas\*\bin\x64\cublas*_13.dll bin
 
 It should end with `no problems found`. A warning about FFmpeg only concerns video.
 
-### 5. Download a model
-
-| Model | Download | Good for |
-|---|---:|---|
-| Mistral 5 Nano 95B | 55 GB | the largest one for this kind of PC |
-| Qwen4 35B A3B | 32 GB | fast everyday use |
-| Gemma 4 26B A4B | 17 GB | small and quick to load |
+**4. Download a model**
 
 ```powershell
 # Mistral 5 Nano 95B
@@ -168,7 +189,7 @@ uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4
 uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B-A4B-it-NVFP4-F8.basalt --local-dir models
 ```
 
-### 6. Start
+**5. Start**
 
 ```powershell
 # Mistral 5 Nano 95B
@@ -181,10 +202,9 @@ uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B
 .\bin\basalt.exe serve --model models\Gemma-4-26B-A4B-it-NVFP4-F8.basalt --gpu 0 --max-context 32768 --kv fp8 --spec 16
 ```
 
-Open <http://127.0.0.1:8080> and chat. The link at the bottom of the page opens Basalt's console, with every detail and setting. Ctrl+C in the terminal stops the engine. Next time, only this step is needed.
+Then open <http://127.0.0.1:8080>.
 
-**Use it from other programs:** it speaks the OpenAI API at `http://127.0.0.1:8080/v1` and the Anthropic API. The program is still called
-`basalt.exe`, so tools made for Basalt work with it. Everything else is in the [documentation](docs/running.md).
+</details>
 
 ## Tips for the 95B model
 
@@ -196,10 +216,10 @@ Open <http://127.0.0.1:8080> and chat. The link at the bottom of the page opens 
 
 | What you see | What to do |
 |---|---|
-| `cuBLAS` is missing | Do step 3 again. Both `cublas64_13.dll` and `cublasLt64_13.dll` must be in `bin`. |
+| `cuBLAS` is missing | Run `Install.cmd` again. Both `cublas64_13.dll` and `cublasLt64_13.dll` must be in `bin`. |
 | `RAM low ... request stopped` | Another program took the RAM. Close it, or restart the engine while it is open. |
-| No Python environment | Run `uv sync` in the folder that holds `pyproject.toml`. |
-| Port 8080 is in use | Add `--port 8081` and open that address. |
+| No Python environment | Run `Install.cmd` again. This also helps after moving the folder. |
+| Port 8080 is in use | `Start.cmd` takes the next free one. By hand, add `--port 8081`. |
 | Out of memory on the card | Close other programs that use the card, or lower `--max-context`. |
 
 ## Files it reads
